@@ -1,0 +1,345 @@
+"use strict";
+
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const { randomBytes, createHash, timingSafeEqual } = require("node:crypto");
+
+const ROOT = __dirname;
+const DATA_DIR = path.join(ROOT, "data");
+const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
+const PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.HOST || "127.0.0.1";
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
+const SESSION_COOKIE = "foodexpress_admin";
+const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+const PLATFORM_FEE = 5;
+const ORDER_STATUSES = ["Order received", "Preparing", "Out for delivery", "Delivered", "Cancelled"];
+const sessions = new Map();
+const loginAttempts = new Map();
+
+if (ADMIN_PASSWORD.length < 12) {
+    console.error("Set ADMIN_PASSWORD to a value with at least 12 characters before starting the server.");
+    process.exit(1);
+}
+
+const restaurants = JSON.parse(fs.readFileSync(path.join(ROOT, "restaurants.json"), "utf8"));
+const restaurantById = new Map(restaurants.map((restaurant) => [restaurant.id, restaurant]));
+fs.mkdirSync(DATA_DIR, { recursive: true });
+if (!fs.existsSync(ORDERS_FILE)) fs.writeFileSync(ORDERS_FILE, "[]\n", "utf8");
+
+function sendJson(response, statusCode, value, headers = {}) {
+    response.writeHead(statusCode, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        ...headers
+    });
+    response.end(JSON.stringify(value));
+}
+
+function sendError(response, statusCode, message) {
+    sendJson(response, statusCode, { error: message });
+}
+
+function readJsonBody(request) {
+    return new Promise((resolve, reject) => {
+        let size = 0;
+        const chunks = [];
+        request.on("data", (chunk) => {
+            size += chunk.length;
+            if (size > 64 * 1024) {
+                reject(Object.assign(new Error("Request body is too large."), { statusCode: 413 }));
+                request.destroy();
+                return;
+            }
+            chunks.push(chunk);
+        });
+        request.on("end", () => {
+            try {
+                resolve(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"));
+            } catch {
+                reject(Object.assign(new Error("Request body must be valid JSON."), { statusCode: 400 }));
+            }
+        });
+        request.on("error", reject);
+    });
+}
+
+function readOrders() {
+    const orders = JSON.parse(fs.readFileSync(ORDERS_FILE, "utf8"));
+    if (!Array.isArray(orders)) throw new Error("Order data file must contain a JSON array.");
+    return orders;
+}
+
+function writeOrders(orders) {
+    const temporaryFile = `${ORDERS_FILE}.tmp`;
+    fs.writeFileSync(temporaryFile, `${JSON.stringify(orders, null, 2)}\n`, "utf8");
+    fs.renameSync(temporaryFile, ORDERS_FILE);
+}
+
+function getPublicOrder(order) {
+    return {
+        id: order.id,
+        restaurantName: order.restaurantName,
+        items: order.items,
+        subtotal: order.subtotal,
+        deliveryFee: order.deliveryFee,
+        platformFee: order.platformFee,
+        total: order.total,
+        status: order.status,
+        createdAt: order.createdAt
+    };
+}
+
+function secretMatches(provided, expected) {
+    const providedHash = createHash("sha256").update(String(provided)).digest();
+    const expectedHash = createHash("sha256").update(String(expected)).digest();
+    return timingSafeEqual(providedHash, expectedHash);
+}
+
+function getCookie(request, name) {
+    const cookies = (request.headers.cookie || "").split(";");
+    const prefix = `${name}=`;
+    const entry = cookies.map((cookie) => cookie.trim()).find((cookie) => cookie.startsWith(prefix));
+    return entry ? entry.slice(prefix.length) : "";
+}
+
+function requireAdmin(request, response) {
+    const token = getCookie(request, SESSION_COOKIE);
+    const expiresAt = sessions.get(token);
+    if (!token || !expiresAt || expiresAt <= Date.now()) {
+        if (token) sessions.delete(token);
+        sendError(response, 401, "Please sign in as an admin.");
+        return false;
+    }
+    sessions.set(token, Date.now() + SESSION_TTL_MS);
+    return true;
+}
+
+function validateOrder(payload) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+        return { error: "Order details are invalid." };
+    }
+
+    const customerName = typeof payload.customerName === "string" ? payload.customerName.trim() : "";
+    const phone = typeof payload.phone === "string" ? payload.phone.trim() : "";
+    const address = typeof payload.address === "string" ? payload.address.trim() : "";
+    const restaurant = restaurantById.get(payload.restaurantId);
+
+    if (customerName.length < 2 || customerName.length > 80) return { error: "Enter a name between 2 and 80 characters." };
+    if (!/^[6-9]\d{9}$/.test(phone)) return { error: "Enter a valid 10-digit Indian mobile number." };
+    if (address.length < 8 || address.length > 300) return { error: "Enter a delivery address between 8 and 300 characters." };
+    if (!restaurant) return { error: "The selected restaurant could not be found." };
+    if (payload.paymentMethod !== "cash_on_delivery") return { error: "Cash on delivery is the only payment method currently available." };
+    if (!Array.isArray(payload.items) || payload.items.length < 1 || payload.items.length > 30) {
+        return { error: "Add between 1 and 30 menu items to your order." };
+    }
+
+    const quantities = new Map();
+    for (const entry of payload.items) {
+        if (!entry || typeof entry.itemId !== "string" || !Number.isInteger(entry.quantity) || entry.quantity < 1 || entry.quantity > 20) {
+            return { error: "One or more cart items are invalid." };
+        }
+        quantities.set(entry.itemId, (quantities.get(entry.itemId) || 0) + entry.quantity);
+    }
+
+    if ([...quantities.values()].some((quantity) => quantity > 20)) return { error: "You can order up to 20 of each item." };
+    const items = [];
+    for (const [itemId, quantity] of quantities) {
+        const menuItem = restaurant.items.find((item) => item.id === itemId);
+        if (!menuItem) return { error: "A cart item does not belong to the selected restaurant." };
+        items.push({
+            itemId: menuItem.id,
+            name: menuItem.name,
+            unitPrice: menuItem.price,
+            quantity,
+            lineTotal: menuItem.price * quantity
+        });
+    }
+
+    const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+    const deliveryFee = restaurant.deliveryFee;
+    return {
+        order: {
+            id: `FE-${randomBytes(8).toString("hex").toUpperCase()}`,
+            customerName,
+            phone,
+            address,
+            restaurantId: restaurant.id,
+            restaurantName: restaurant.name,
+            items,
+            subtotal,
+            deliveryFee,
+            platformFee: PLATFORM_FEE,
+            total: subtotal + deliveryFee + PLATFORM_FEE,
+            paymentMethod: "cash_on_delivery",
+            status: ORDER_STATUSES[0],
+            createdAt: new Date().toISOString()
+        }
+    };
+}
+
+function serveStatic(request, response, pathname) {
+    const pages = {
+        "/": "home.html",
+        "/index.html": "home.html",
+        "/home.html": "home.html",
+        "/admin.html": "admin.html",
+        "/admin.css": "admin.css",
+        "/styles.css": "styles.css",
+        "/store.js": "store.js",
+        "/admin.js": "admin.js"
+    };
+    const fileName = pages[pathname];
+    if (!fileName) return false;
+
+    const filePath = path.join(ROOT, fileName);
+    const contentTypes = {
+        ".html": "text/html; charset=utf-8",
+        ".css": "text/css; charset=utf-8",
+        ".js": "text/javascript; charset=utf-8"
+    };
+    response.writeHead(200, {
+        "Content-Type": contentTypes[path.extname(filePath)],
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+    });
+    if (request.method === "HEAD") {
+        response.end();
+    } else {
+        fs.createReadStream(filePath).pipe(response);
+    }
+    return true;
+}
+
+async function handleRequest(request, response) {
+    let pathname;
+    try {
+        pathname = new URL(request.url, `http://${request.headers.host || "localhost"}`).pathname;
+    } catch {
+        sendError(response, 400, "Invalid request URL.");
+        return;
+    }
+
+    if ((request.method === "GET" || request.method === "HEAD") && serveStatic(request, response, pathname)) return;
+
+    if (request.method === "GET" && pathname === "/api/restaurants") {
+        sendJson(response, 200, restaurants);
+        return;
+    }
+
+    if (request.method === "POST" && pathname === "/api/orders") {
+        const payload = await readJsonBody(request);
+        const result = validateOrder(payload);
+        if (result.error) {
+            sendError(response, 400, result.error);
+            return;
+        }
+        const orders = readOrders();
+        orders.push(result.order);
+        writeOrders(orders);
+        sendJson(response, 201, getPublicOrder(result.order));
+        return;
+    }
+
+    const publicOrderMatch = pathname.match(/^\/api\/orders\/(FE-[A-F0-9]{16})$/i);
+    if (request.method === "GET" && publicOrderMatch) {
+        const order = readOrders().find((item) => item.id.toUpperCase() === publicOrderMatch[1].toUpperCase());
+        if (!order) {
+            sendError(response, 404, "Order not found. Check the order ID and try again.");
+            return;
+        }
+        sendJson(response, 200, getPublicOrder(order));
+        return;
+    }
+
+    if (request.method === "POST" && pathname === "/api/admin/login") {
+        const address = request.socket.remoteAddress || "unknown";
+        const attempts = loginAttempts.get(address) || { count: 0, resetAt: Date.now() + 15 * 60 * 1000 };
+        if (attempts.resetAt <= Date.now()) {
+            attempts.count = 0;
+            attempts.resetAt = Date.now() + 15 * 60 * 1000;
+        }
+        if (attempts.count >= 8) {
+            loginAttempts.set(address, attempts);
+            sendError(response, 429, "Too many sign-in attempts. Try again in 15 minutes.");
+            return;
+        }
+        const payload = await readJsonBody(request);
+        if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+            sendError(response, 400, "Sign-in details are invalid.");
+            return;
+        }
+        const usernameMatches = secretMatches(payload.username || "", ADMIN_USERNAME);
+        const passwordMatches = secretMatches(payload.password || "", ADMIN_PASSWORD);
+        if (!usernameMatches || !passwordMatches) {
+            attempts.count += 1;
+            loginAttempts.set(address, attempts);
+            sendError(response, 401, "Username or password is incorrect.");
+            return;
+        }
+        loginAttempts.delete(address);
+        const token = randomBytes(32).toString("hex");
+        sessions.set(token, Date.now() + SESSION_TTL_MS);
+        const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+        sendJson(response, 200, { ok: true }, {
+            "Set-Cookie": `${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_MS / 1000}${secure}`
+        });
+        return;
+    }
+
+    if (pathname.startsWith("/api/admin/") && !requireAdmin(request, response)) return;
+
+    if (request.method === "POST" && pathname === "/api/admin/logout") {
+        const token = getCookie(request, SESSION_COOKIE);
+        sessions.delete(token);
+        sendJson(response, 200, { ok: true }, {
+            "Set-Cookie": `${SESSION_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`
+        });
+        return;
+    }
+
+    if (request.method === "GET" && pathname === "/api/admin/orders") {
+        sendJson(response, 200, readOrders().slice().reverse());
+        return;
+    }
+
+    const statusMatch = pathname.match(/^\/api\/admin\/orders\/(FE-[A-F0-9]{16})\/status$/i);
+    if (request.method === "PATCH" && statusMatch) {
+        const payload = await readJsonBody(request);
+        if (!payload || typeof payload !== "object" || Array.isArray(payload) || !ORDER_STATUSES.includes(payload.status)) {
+            sendError(response, 400, "Choose a valid order status.");
+            return;
+        }
+        const orders = readOrders();
+        const order = orders.find((item) => item.id.toUpperCase() === statusMatch[1].toUpperCase());
+        if (!order) {
+            sendError(response, 404, "Order not found.");
+            return;
+        }
+        order.status = payload.status;
+        order.updatedAt = new Date().toISOString();
+        writeOrders(orders);
+        sendJson(response, 200, getPublicOrder(order));
+        return;
+    }
+
+    sendError(response, 404, "Not found.");
+}
+
+const server = http.createServer((request, response) => {
+    handleRequest(request, response).catch((error) => {
+        if (response.headersSent || response.destroyed) return;
+        const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
+        if (statusCode === 500) console.error("Request failed:", error);
+        sendError(response, statusCode, statusCode === 500 ? "The server could not complete this request." : error.message);
+    });
+});
+
+server.listen(PORT, HOST, () => {
+    console.log(`FoodExpress is running at http://${HOST}:${PORT}`);
+    console.log(`Admin username: ${ADMIN_USERNAME}`);
+    console.log("Order data is stored in data/orders.json. Keep this file private.");
+});

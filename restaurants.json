@@ -1,0 +1,104 @@
+[
+  {
+    "id": "spice-route",
+    "name": "The Spice Route",
+    "cuisines": ["North Indian", "Biryani"],
+    "rating": 4.6,
+    "deliveryMinutes": 30,
+    "deliveryFee": 25,
+    "priceForTwo": 450,
+    "offer": "20% OFF up to ₹100",
+    "image": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=85",
+    "items": [
+      {"id": "butter-paneer", "name": "Paneer Butter Masala", "description": "Creamy tomato gravy with soft paneer.", "price": 249, "veg": true},
+      {"id": "dal-makhani", "name": "Dal Makhani", "description": "Slow-cooked black lentils finished with cream.", "price": 199, "veg": true},
+      {"id": "veg-biryani", "name": "Veg Dum Biryani", "description": "Fragrant basmati rice with whole spices.", "price": 229, "veg": true},
+      {"id": "garlic-naan", "name": "Garlic Naan", "description": "Tandoor-baked bread with garlic butter.", "price": 59, "veg": true}
+    ]
+  },
+  {
+    "id": "little-italy",
+    "name": "Little Italy",
+    "cuisines": ["Italian", "Pizza", "Pasta"],
+    "rating": 4.5,
+    "deliveryMinutes": 35,
+    "deliveryFee": 30,
+    "priceForTwo": 600,
+    "offer": "Free dessert on orders over ₹499",
+    "image": "https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=900&q=85",
+    "items": [
+      {"id": "margherita", "name": "Classic Margherita", "description": "Mozzarella, basil and our slow-cooked tomato sauce.", "price": 299, "veg": true},
+      {"id": "alfredo-pasta", "name": "Creamy Alfredo Pasta", "description": "Penne in a rich parmesan cream sauce.", "price": 279, "veg": true},
+      {"id": "farmhouse-pizza", "name": "Garden Farmhouse Pizza", "description": "Mushrooms, peppers, onion and olives.", "price": 359, "veg": true},
+      {"id": "tiramisu", "name": "Tiramisu Cup", "description": "Coffee-soaked sponge layered with mascarpone.", "price": 149, "veg": true}
+    ]
+  },
+  {
+    "id": "burger-barn",
+    "name": "Burger Barn",
+    "cuisines": ["Burgers", "American", "Fast Food"],
+    "rating": 4.3,
+    "deliveryMinutes": 25,
+    "deliveryFee": 20,
+    "priceForTwo": 350,
+    "offer": "Buy 1 Get 1 on selected burgers",
+    "image": "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=900&q=85",
+    "items": [
+      {"id": "classic-burger", "name": "Classic Smash Burger", "description": "Grilled patty, lettuce, tomato and house sauce.", "price": 189, "veg": false},
+      {"id": "cheese-burger", "name": "Double Cheese Burger", "description": "Two juicy patties with double cheddar.", "price": 269, "veg": false},
+      {"id": "crispy-fries", "name": "Crispy Fries", "description": "Golden fries with a pinch of sea salt.", "price": 99, "veg": true},
+      {"id": "choco-shake", "name": "Chocolate Shake", "description": "Thick chocolate shake topped with cocoa.", "price": 129, "veg": true}
+    ]
+  },
+  {
+    "id": "green-bowl",
+    "name": "Green Bowl Kitchen",
+    "cuisines": ["Healthy", "Salads", "Asian"],
+    "rating": 4.7,
+    "deliveryMinutes": 28,
+    "deliveryFee": 15,
+    "priceForTwo": 400,
+    "offer": "Fresh food, 15% OFF",
+    "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=85",
+    "items": [
+      {"id": "rainbow-bowl", "name": "Rainbow Buddha Bowl", "description": "Quinoa, roasted vegetables, greens and tahini.", "price": 249, "veg": true},
+      {"id": "caesar-salad", "name": "Caesar Salad", "description": "Crisp lettuce, parmesan and crunchy croutons.", "price": 219, "veg": true},
+      {"id": "tofu-noodles", "name": "Sesame Tofu Noodles", "description": "Wok-tossed noodles with sesame tofu.", "price": 229, "veg": true},
+      {"id": "fruit-smoothie", "name": "Seasonal Fruit Smoothie", "description": "Blended fresh fruit with yoghurt.", "price": 139, "veg": true}
+    ]
+  },
+  {
+    "id": "sushi-story",
+    "name": "Sushi Story",
+    "cuisines": ["Japanese", "Sushi", "Asian"],
+    "rating": 4.4,
+    "deliveryMinutes": 40,
+    "deliveryFee": 35,
+    "priceForTwo": 700,
+    "offer": "₹125 OFF above ₹599",
+    "image": "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=900&q=85",
+    "items": [
+      {"id": "avocado-roll", "name": "Avocado Cucumber Roll", "description": "Fresh avocado and cucumber with sushi rice.", "price": 249, "veg": true},
+      {"id": "salmon-roll", "name": "Salmon Maki Roll", "description": "Fresh salmon rolled with seasoned rice.", "price": 399, "veg": false},
+      {"id": "veg-ramen", "name": "Miso Veg Ramen", "description": "Miso broth, noodles, greens and tofu.", "price": 329, "veg": true},
+      {"id": "edamame", "name": "Chilli Garlic Edamame", "description": "Steamed soybeans tossed with chilli garlic.", "price": 169, "veg": true}
+    ]
+  },
+  {
+    "id": "sweet-treats",
+    "name": "Sweet Treats Studio",
+    "cuisines": ["Desserts", "Bakery", "Beverages"],
+    "rating": 4.8,
+    "deliveryMinutes": 22,
+    "deliveryFee": 10,
+    "priceForTwo": 300,
+    "offer": "Sweeten your day: 10% OFF",
+    "image": "https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=900&q=85",
+    "items": [
+      {"id": "brownie", "name": "Warm Chocolate Brownie", "description": "Fudgy brownie baked fresh and served warm.", "price": 129, "veg": true},
+      {"id": "cheesecake", "name": "Baked Cheesecake Slice", "description": "Creamy cheesecake with a buttery biscuit base.", "price": 189, "veg": true},
+      {"id": "choco-donut", "name": "Chocolate Glaze Doughnut", "description": "Soft doughnut covered in dark chocolate.", "price": 89, "veg": true},
+      {"id": "cold-coffee", "name": "Classic Cold Coffee", "description": "Chilled coffee blended with creamy milk.", "price": 119, "veg": true}
+    ]
+  }
+]

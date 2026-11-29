@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fc8019">
+    <title>FoodExpress — Food delivered</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/store.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="/" aria-label="FoodExpress home">
+            <span class="brand-mark">f</span>
+            <span>FoodExpress</span>
+        </a>
+        <div class="delivery-location">
+            <span class="location-icon" aria-hidden="true">⌖</span>
+            <div>
+                <strong>Delivering to</strong>
+                <span>Enter your address at checkout</span>
+            </div>
+        </div>
+        <nav class="header-actions" aria-label="Main navigation">
+            <a href="#restaurants">Restaurants</a>
+            <button class="text-button" id="trackOrderButton" type="button">Track order</button>
+            <button class="cart-button" id="openCartButton" type="button">
+                <span aria-hidden="true">▣</span> Cart <span class="cart-count" id="cartCount">0</span>
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <p class="eyebrow">GOOD FOOD. GREAT MOOD.</p>
+                <h1>Your next<br><span>great meal</span> is here.</h1>
+                <p class="hero-copy">Discover the best food from your favourite local restaurants.</p>
+                <label class="search-box">
+                    <span aria-hidden="true">⌕</span>
+                    <input id="restaurantSearch" type="search" placeholder="Search restaurants or dishes" autocomplete="off">
+                    <a href="#restaurants" class="search-submit" aria-label="Browse restaurants">Find food</a>
+                </label>
+                <div class="hero-meta"><span>✦</span> Fresh picks from restaurants near you</div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="hero-orbit"></div>
+                <div class="hero-food">🍜</div>
+                <span class="floating-food food-one">🍕</span>
+                <span class="floating-food food-two">🥗</span>
+                <span class="floating-food food-three">🍔</span>
+                <div class="delivery-badge"><span>⚡</span><strong>Fast delivery</strong><small>Right to your door</small></div>
+            </div>
+        </section>
+
+        <section class="category-section content-width" aria-labelledby="categoryHeading">
+            <div class="section-heading">
+                <div><p class="eyebrow">WHAT ARE YOU CRAVING?</p><h2 id="categoryHeading">Explore by cuisine</h2></div>
+            </div>
+            <div class="category-list" id="categoryList" aria-label="Filter by cuisine"></div>
+        </section>
+
+        <section class="restaurant-section content-width" id="restaurants" aria-labelledby="restaurantHeading">
+            <div class="section-heading restaurant-heading">
+                <div><p class="eyebrow">MADE FOR YOUR CRAVINGS</p><h2 id="restaurantHeading">Restaurants near you</h2></div>
+                <label class="sort-control">Sort by
+                    <select id="sortRestaurants" aria-label="Sort restaurants">
+                        <option value="recommended">Recommended</option>
+                        <option value="rating">Top rated</option>
+                        <option value="delivery">Fastest delivery</option>
+                    </select>
+                </label>
+            </div>
+            <p class="result-count" id="resultCount" aria-live="polite"></p>
+            <div class="restaurant-grid" id="restaurantGrid" aria-live="polite"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <a class="brand footer-brand" href="/"><span class="brand-mark">f</span><span>FoodExpress</span></a>
+        <p>Good food brings us together.</p>
+        <a href="/admin.html">Restaurant admin</a>
+        <small>Demo ordering platform · Cash on delivery</small>
+    </footer>
+
+    <dialog class="app-dialog menu-dialog" id="menuDialog">
+        <div class="dialog-top">
+            <div id="menuRestaurantInfo"></div>
+            <button class="icon-button" data-close="menuDialog" type="button" aria-label="Close restaurant menu">×</button>
+        </div>
+        <div class="menu-items" id="menuItems"></div>
+        <button class="primary-button menu-cart-button" id="menuCartButton" type="button">View cart</button>
+    </dialog>
+
+    <dialog class="app-dialog cart-dialog" id="cartDialog">
+        <div class="dialog-top">
+            <div><p class="eyebrow">YOUR ORDER</p><h2>Your cart</h2></div>
+            <button class="icon-button" data-close="cartDialog" type="button" aria-label="Close cart">×</button>
+        </div>
+        <div id="cartRestaurantName" class="cart-restaurant-name"></div>
+        <div class="cart-lines" id="cartLines"></div>
+        <div class="bill-summary" id="billSummary"></div>
+        <form class="checkout-form" id="checkoutForm">
+            <h3>Delivery details</h3>
+            <div class="form-grid">
+                <label>Full name<input name="customerName" maxlength="80" autocomplete="name" required></label>
+                <label>Mobile number<input name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit number" autocomplete="tel" required></label>
+            </div>
+            <label>Delivery address<textarea name="address" maxlength="300" rows="3" autocomplete="street-address" required></textarea></label>
+            <div class="payment-choice"><span>Payment method</span><strong>Cash on delivery</strong></div>
+            <button class="primary-button full-button" type="submit">Place order <span id="checkoutTotal"></span></button>
+            <p class="form-message" id="checkoutMessage" aria-live="polite"></p>
+        </form>
+    </dialog>
+
+    <dialog class="app-dialog tracking-dialog" id="trackingDialog">
+        <div class="dialog-top">
+            <div><p class="eyebrow">ORDER UPDATES</p><h2>Track your order</h2></div>
+            <button class="icon-button" data-close="trackingDialog" type="button" aria-label="Close order tracking">×</button>
+        </div>
+        <form class="tracking-form" id="trackingForm">
+            <label for="trackingOrderId">Order ID</label>
+            <div class="tracking-input-row">
+                <input id="trackingOrderId" placeholder="e.g. FE-123ABC" required>
+                <button class="primary-button" type="submit">Track</button>
+            </div>
+        </form>
+        <div id="trackingDetails" aria-live="polite"></div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

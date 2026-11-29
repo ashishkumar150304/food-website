@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta http-equiv="refresh" content="0;url=http://localhost:3000/">
+    <script>window.location.replace("http://localhost:3000/");</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meri Food Website</title>
@@ -120,6 +122,123 @@
             border-radius: 5px;
             cursor: pointer;
         }
+        .cart-section, .tracking-section, .admin-section {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 35px 20px;
+        }
+        .cart-section h2, .tracking-section h2, .admin-section h2 {
+            margin-bottom: 18px;
+            color: #333;
+        }
+        .cart-list, .order-list {
+            display: grid;
+            gap: 12px;
+        }
+        .cart-row, .order-card {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .cart-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .quantity-controls button, .track-form button, .checkout-form button {
+            border: none;
+            border-radius: 5px;
+            padding: 9px 13px;
+            background: #e63946;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .remove-btn {
+            background: #555 !important;
+        }
+        .cart-total {
+            margin: 18px 0;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .checkout-form {
+            max-width: 520px;
+            display: grid;
+            gap: 10px;
+        }
+        .checkout-form input, .checkout-form textarea, .track-form input,
+        .order-card select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font: inherit;
+        }
+        .checkout-form textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+        .track-form {
+            display: flex;
+            gap: 10px;
+            max-width: 520px;
+        }
+        .track-form input {
+            flex: 1;
+        }
+        .notice {
+            margin: 12px 0;
+            color: #555;
+        }
+        .success-notice {
+            color: #237a36;
+            font-weight: bold;
+        }
+        .tracking-result {
+            margin-top: 18px;
+            padding: 16px;
+            background: white;
+            border-radius: 8px;
+        }
+        .order-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .order-step {
+            padding: 8px 10px;
+            border-radius: 16px;
+            background: #eee;
+            color: #666;
+            font-size: 14px;
+        }
+        .order-step.complete {
+            background: #d8f3dc;
+            color: #237a36;
+        }
+        .order-card h3, .order-card p {
+            margin-bottom: 8px;
+        }
+        .order-card select {
+            max-width: 240px;
+            margin-top: 6px;
+        }
+        .demo-warning {
+            padding: 12px;
+            background: #fff3cd;
+            border-radius: 6px;
+            color: #664d03;
+            margin-bottom: 16px;
+        }
 
         /* Login and Signup */
         .nav-actions {
@@ -233,6 +352,14 @@
             .nav-actions {
                 width: 100%;
                 justify-content: space-between;
+                flex-wrap: wrap;
+            }
+            .cart-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+            .track-form {
+                flex-direction: column;
             }
         }
     </style>
@@ -243,22 +370,24 @@
     <nav class="navbar">
         <h1>🍔 FoodExpress</h1>
         <div class="nav-actions">
-            <a href="#">Home</a>
-            <a href="#">Menu</a>
-            <a href="#">Contact</a>
+            <a href="#home">Home</a>
+            <a href="#menu">Menu</a>
+            <a href="#cart">Cart (<span id="cartCount">0</span>)</a>
+            <a href="#tracking">Track Order</a>
+            <a href="#admin">Admin</a>
             <button class="auth-btn" id="openAuth">Login / Signup</button>
         </div>
     </nav>
 
     <!-- Hero Banner -->
-    <header class="hero">
+    <header class="hero" id="home">
         <h1>Bhookh Lagi Hai? Humara Khana Try Karein!</h1>
         <p>Ghar baithe garam garam khana order karein.</p>
-        <button>Order Now</button>
+        <button onclick="document.getElementById('menu').scrollIntoView({behavior: 'smooth'})">Order Now</button>
     </header>
 
     <!-- Menu Section -->
-    <section class="menu-section">
+    <section class="menu-section" id="menu">
         <h2>Popular Items</h2>
         
         <div class="food-container">
@@ -269,7 +398,7 @@
                 <p>Crispy patty with lots of cheese.</p>
                 <div class="price-row">
                     <span class="price">₹99</span>
-                    <button class="add-btn">Add to Cart</button>
+                    <button class="add-btn" data-name="Veg Cheese Burger" data-price="99">Add to Cart</button>
                 </div>
             </div>
 
@@ -280,7 +409,7 @@
                 <p>Classic cheese and tomato pizza.</p>
                 <div class="price-row">
                     <span class="price">₹249</span>
-                    <button class="add-btn">Add to Cart</button>
+                    <button class="add-btn" data-name="Margherita Pizza" data-price="249">Add to Cart</button>
                 </div>
             </div>
 
@@ -291,10 +420,39 @@
                 <p>Creamy pasta with fresh veggies.</p>
                 <div class="price-row">
                     <span class="price">₹149</span>
-                    <button class="add-btn">Add to Cart</button>
+                    <button class="add-btn" data-name="White Sauce Pasta" data-price="149">Add to Cart</button>
                 </div>
             </div>
         </div>
+    </section>
+
+    <section class="cart-section" id="cart">
+        <h2>Your Cart</h2>
+        <div class="cart-list" id="cartItems"></div>
+        <p class="cart-total" id="cartTotal">Total: ₹0</p>
+        <form class="checkout-form" id="checkoutForm">
+            <h3>Delivery Details</h3>
+            <input name="customerName" type="text" placeholder="Your name" required>
+            <input name="phone" type="tel" placeholder="Phone number" pattern="[0-9+() -]{7,20}" required>
+            <textarea name="address" placeholder="Delivery address" required></textarea>
+            <button type="submit">Place Order</button>
+        </form>
+        <p class="notice" id="cartMessage" aria-live="polite"></p>
+    </section>
+
+    <section class="tracking-section" id="tracking">
+        <h2>Track Your Order</h2>
+        <form class="track-form" id="trackingForm">
+            <input id="trackingId" type="text" placeholder="Enter your order ID" required>
+            <button type="submit">Track Order</button>
+        </form>
+        <div id="trackingResult" aria-live="polite"></div>
+    </section>
+
+    <section class="admin-section" id="admin">
+        <h2>Admin Orders</h2>
+        <p class="demo-warning">Demo admin panel: orders are stored only in this browser and this panel has no password protection. Do not use for real customer data.</p>
+        <div class="order-list" id="adminOrders"></div>
     </section>
 
     <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -373,6 +531,229 @@
                 authModal.classList.remove("active");
             }
         });
+
+        const cartKey = "foodExpressCart";
+        const ordersKey = "foodExpressOrders";
+        const orderStatuses = ["Received", "Preparing", "Out for delivery", "Delivered"];
+        const cartItems = document.getElementById("cartItems");
+        const cartMessage = document.getElementById("cartMessage");
+        const trackingResult = document.getElementById("trackingResult");
+        const adminOrders = document.getElementById("adminOrders");
+
+        function readStoredList(key) {
+            const storedValue = localStorage.getItem(key);
+            if (!storedValue) return [];
+            const value = JSON.parse(storedValue);
+            if (!Array.isArray(value)) {
+                throw new Error("Saved order data is invalid. Please clear this site's saved data and try again.");
+            }
+            return value;
+        }
+
+        function saveStoredList(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, (character) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
+        }
+
+        function formatPrice(amount) {
+            return `₹${Number(amount).toLocaleString("en-IN")}`;
+        }
+
+        function renderCart() {
+            const cart = readStoredList(cartKey);
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById("cartCount").textContent = count;
+            document.getElementById("cartTotal").textContent =
+                `Total: ${formatPrice(cart.reduce((sum, item) => sum + item.price * item.quantity, 0))}`;
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="notice">Your cart is empty. Add something from the menu.</p>';
+                return;
+            }
+
+            cartItems.innerHTML = cart.map((item, index) => `
+                <div class="cart-row">
+                    <div><strong>${escapeHtml(item.name)}</strong><br>${formatPrice(item.price)} each</div>
+                    <div class="quantity-controls">
+                        <button type="button" data-cart-action="decrease" data-index="${index}" aria-label="Decrease quantity">−</button>
+                        <span>${item.quantity}</span>
+                        <button type="button" data-cart-action="increase" data-index="${index}" aria-label="Increase quantity">+</button>
+                        <button type="button" class="remove-btn" data-cart-action="remove" data-index="${index}">Remove</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function renderAdminOrders() {
+            const orders = readStoredList(ordersKey);
+            if (orders.length === 0) {
+                adminOrders.innerHTML = '<p class="notice">No orders yet. New customer orders will appear here.</p>';
+                return;
+            }
+
+            adminOrders.innerHTML = [...orders].reverse().map((order) => `
+                <article class="order-card">
+                    <h3>Order ${escapeHtml(order.id)} — ${formatPrice(order.total)}</h3>
+                    <p><strong>Customer:</strong> ${escapeHtml(order.customerName)} · ${escapeHtml(order.phone)}</p>
+                    <p><strong>Address:</strong> ${escapeHtml(order.address)}</p>
+                    <p><strong>Items:</strong> ${order.items.map((item) =>
+                        `${escapeHtml(item.name)} × ${item.quantity}`).join(", ")}</p>
+                    <label>Order status
+                        <select data-order-id="${escapeHtml(order.id)}">
+                            ${orderStatuses.map((status) =>
+                                `<option value="${status}" ${order.status === status ? "selected" : ""}>${status}</option>`
+                            ).join("")}
+                        </select>
+                    </label>
+                </article>
+            `).join("");
+        }
+
+        function showTracking(order) {
+            const currentStep = orderStatuses.indexOf(order.status);
+            trackingResult.innerHTML = `
+                <div class="tracking-result">
+                    <strong>Order ${escapeHtml(order.id)}</strong>
+                    <p>Status: <strong>${escapeHtml(order.status)}</strong></p>
+                    <div class="order-steps">
+                        ${orderStatuses.map((status, index) =>
+                            `<span class="order-step ${index <= currentStep ? "complete" : ""}">${status}</span>`
+                        ).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        document.querySelectorAll(".add-btn").forEach((button) => {
+            button.addEventListener("click", () => {
+                try {
+                    const cart = readStoredList(cartKey);
+                    const existingItem = cart.find((item) => item.name === button.dataset.name);
+                    if (existingItem) {
+                        existingItem.quantity += 1;
+                    } else {
+                        cart.push({
+                            name: button.dataset.name,
+                            price: Number(button.dataset.price),
+                            quantity: 1
+                        });
+                    }
+                    saveStoredList(cartKey, cart);
+                    renderCart();
+                    cartMessage.textContent = `${button.dataset.name} added to cart.`;
+                } catch (error) {
+                    cartMessage.textContent = `Could not update cart: ${error.message}`;
+                }
+            });
+        });
+
+        cartItems.addEventListener("click", (event) => {
+            const button = event.target.closest("[data-cart-action]");
+            if (!button) return;
+            try {
+                const cart = readStoredList(cartKey);
+                const item = cart[Number(button.dataset.index)];
+                if (!item) return;
+                if (button.dataset.cartAction === "remove" || (button.dataset.cartAction === "decrease" && item.quantity <= 1)) {
+                    cart.splice(Number(button.dataset.index), 1);
+                } else if (button.dataset.cartAction === "decrease") {
+                    item.quantity -= 1;
+                } else {
+                    item.quantity += 1;
+                }
+                saveStoredList(cartKey, cart);
+                renderCart();
+                cartMessage.textContent = "";
+            } catch (error) {
+                cartMessage.textContent = `Could not update cart: ${error.message}`;
+            }
+        });
+
+        document.getElementById("checkoutForm").addEventListener("submit", (event) => {
+            event.preventDefault();
+            try {
+                const cart = readStoredList(cartKey);
+                if (cart.length === 0) {
+                    cartMessage.textContent = "Your cart is empty. Add items before placing an order.";
+                    return;
+                }
+                const formData = new FormData(event.currentTarget);
+                const order = {
+                    id: `FE-${Date.now().toString(36).toUpperCase()}`,
+                    customerName: formData.get("customerName").trim(),
+                    phone: formData.get("phone").trim(),
+                    address: formData.get("address").trim(),
+                    items: cart,
+                    total: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+                    status: orderStatuses[0],
+                    createdAt: new Date().toISOString()
+                };
+                const orders = readStoredList(ordersKey);
+                orders.push(order);
+                saveStoredList(ordersKey, orders);
+                saveStoredList(cartKey, []);
+                renderCart();
+                renderAdminOrders();
+                event.currentTarget.reset();
+                cartMessage.innerHTML = `Order successful! Your order ID is <strong>${escapeHtml(order.id)}</strong>. Track it below.`;
+                cartMessage.classList.add("success-notice");
+                document.getElementById("trackingId").value = order.id;
+                showTracking(order);
+            } catch (error) {
+                cartMessage.textContent = `Order could not be saved: ${error.message}`;
+                cartMessage.classList.remove("success-notice");
+            }
+        });
+
+        document.getElementById("trackingForm").addEventListener("submit", (event) => {
+            event.preventDefault();
+            try {
+                const orderId = document.getElementById("trackingId").value.trim().toUpperCase();
+                const order = readStoredList(ordersKey).find((item) => item.id.toUpperCase() === orderId);
+                if (!order) {
+                    trackingResult.innerHTML = '<p class="notice">Order not found. Check the order ID and try again.</p>';
+                    return;
+                }
+                showTracking(order);
+            } catch (error) {
+                trackingResult.textContent = `Could not load tracking: ${error.message}`;
+            }
+        });
+
+        adminOrders.addEventListener("change", (event) => {
+            const select = event.target.closest("[data-order-id]");
+            if (!select) return;
+            try {
+                const orders = readStoredList(ordersKey);
+                const order = orders.find((item) => item.id === select.dataset.orderId);
+                if (!order || !orderStatuses.includes(select.value)) {
+                    throw new Error("Order or selected status is invalid.");
+                }
+                order.status = select.value;
+                saveStoredList(ordersKey, orders);
+                cartMessage.textContent = `Order ${order.id} updated to ${order.status}.`;
+                const trackingId = document.getElementById("trackingId").value.trim().toUpperCase();
+                if (trackingId === order.id.toUpperCase()) showTracking(order);
+            } catch (error) {
+                cartMessage.textContent = `Could not update order status: ${error.message}`;
+            }
+        });
+
+        try {
+            renderCart();
+            renderAdminOrders();
+        } catch (error) {
+            cartMessage.textContent = `Saved demo data could not be loaded: ${error.message}`;
+        }
     </script>
 
 </body>

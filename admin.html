@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fc8019">
+    <title>FoodExpress — Admin</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/admin.css">
+    <script src="/admin.js" defer></script>
+</head>
+<body class="admin-page">
+    <header class="site-header admin-header">
+        <a class="brand" href="/"><span class="brand-mark">f</span><span>FoodExpress</span></a>
+        <div class="admin-header-label">Restaurant admin</div>
+        <a class="back-to-store" href="/">← Back to store</a>
+    </header>
+    <main class="admin-main">
+        <section class="admin-login-card" id="adminLoginCard">
+            <p class="eyebrow">FOODEXPRESS PARTNER</p>
+            <h1>Welcome back</h1>
+            <p class="admin-intro">Sign in to manage incoming orders and update delivery progress.</p>
+            <form id="adminLoginForm" class="admin-login-form">
+                <label>Username<input name="username" autocomplete="username" required></label>
+                <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+                <button class="primary-button full-button" type="submit">Sign in</button>
+                <p class="admin-message" id="loginMessage" aria-live="polite"></p>
+            </form>
+            <p class="admin-hint">Admin credentials are configured on the server.</p>
+        </section>
+
+        <section class="admin-dashboard" id="adminDashboard" hidden>
+            <div class="admin-dashboard-heading">
+                <div><p class="eyebrow">RESTAURANT OPERATIONS</p><h1>Order dashboard</h1><p>Review new orders and keep customers updated.</p></div>
+                <div class="admin-dashboard-actions">
+                    <button class="secondary-button" id="refreshOrdersButton" type="button">↻ Refresh</button>
+                    <button class="secondary-button" id="logoutButton" type="button">Sign out</button>
+                </div>
+            </div>
+            <div class="admin-stats" id="adminStats"></div>
+            <div class="admin-orders-heading">
+                <h2>Incoming orders</h2>
+                <label>Show
+                    <select id="orderFilter">
+                        <option value="all">All orders</option>
+                        <option value="active">Active</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </label>
+            </div>
+            <div id="adminOrders" class="admin-orders-list" aria-live="polite"></div>
+            <p class="admin-message" id="dashboardMessage" aria-live="polite"></p>
+        </section>
+    </main>
+</body>
+</html>

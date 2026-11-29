@@ -1,0 +1,438 @@
+"use strict";
+
+const CART_STORAGE_KEY = "foodExpressPlatformCart";
+const DELIVERY_STATUSES = ["Order received", "Preparing", "Out for delivery", "Delivered"];
+const CATEGORY_ICONS = {
+    "North Indian": "🍛", Biryani: "🍚", Italian: "🍝", Pizza: "🍕", Pasta: "🍝",
+    Burgers: "🍔", American: "🍟", "Fast Food": "🌭", Healthy: "🥗", Salads: "🥗",
+    Asian: "🍜", Japanese: "🍱", Sushi: "🍣", Desserts: "🍰", Bakery: "🥐",
+    Beverages: "🥤"
+};
+
+const state = {
+    restaurants: [],
+    selectedCategory: "All",
+    search: "",
+    sort: "recommended",
+    currentRestaurant: null,
+    cart: { restaurantId: null, items: [] }
+};
+
+const restaurantGrid = document.getElementById("restaurantGrid");
+const categoryList = document.getElementById("categoryList");
+const menuDialog = document.getElementById("menuDialog");
+const cartDialog = document.getElementById("cartDialog");
+const trackingDialog = document.getElementById("trackingDialog");
+const checkoutMessage = document.getElementById("checkoutMessage");
+let toastTimeout;
+let trackedOrderId = "";
+let trackingRefreshTimer;
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+}
+
+function money(amount) {
+    return `₹${Number(amount).toLocaleString("en-IN")}`;
+}
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("visible");
+    window.clearTimeout(toastTimeout);
+    toastTimeout = window.setTimeout(() => toast.classList.remove("visible"), 2800);
+}
+
+async function requestJson(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+    return result;
+}
+
+function getRestaurant(restaurantId) {
+    return state.restaurants.find((restaurant) => restaurant.id === restaurantId);
+}
+
+function getCartLines() {
+    const restaurant = getRestaurant(state.cart.restaurantId);
+    if (!restaurant) return [];
+    return state.cart.items.map((cartItem) => {
+        const item = restaurant.items.find((menuItem) => menuItem.id === cartItem.itemId);
+        return item ? { ...item, quantity: cartItem.quantity } : null;
+    }).filter(Boolean);
+}
+
+function cartSubtotal() {
+    return getCartLines().reduce((sum, item) => sum + item.price * item.quantity, 0);
+}
+
+function cartTotal() {
+    const restaurant = getRestaurant(state.cart.restaurantId);
+    if (!restaurant || state.cart.items.length === 0) return 0;
+    return cartSubtotal() + restaurant.deliveryFee + 5;
+}
+
+function saveCart() {
+    try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(state.cart));
+    } catch (error) {
+        showToast(`Cart could not be saved in this browser: ${error.message}`);
+    }
+}
+
+function loadCart() {
+    const saved = localStorage.getItem(CART_STORAGE_KEY);
+    if (!saved) return;
+    try {
+        const cart = JSON.parse(saved);
+        const restaurant = cart && getRestaurant(cart.restaurantId);
+        const validItems = cart && Array.isArray(cart.items) && cart.items.every((item) =>
+            item && typeof item.itemId === "string" && Number.isInteger(item.quantity) &&
+            item.quantity > 0 && restaurant && restaurant.items.some((menuItem) => menuItem.id === item.itemId)
+        );
+        if (!restaurant || !validItems) throw new Error("Saved cart data is invalid.");
+        state.cart = cart;
+    } catch (error) {
+        localStorage.removeItem(CART_STORAGE_KEY);
+        showToast(`${error.message} Your old cart was cleared.`);
+    }
+}
+
+function getVisibleRestaurants() {
+    const query = state.search.trim().toLowerCase();
+    const matches = state.restaurants.filter((restaurant) => {
+        const matchesCategory = state.selectedCategory === "All" ||
+            restaurant.cuisines.some((cuisine) => cuisine.toLowerCase() === state.selectedCategory.toLowerCase());
+        const searchable = [
+            restaurant.name,
+            ...restaurant.cuisines,
+            ...restaurant.items.map((item) => `${item.name} ${item.description}`)
+        ].join(" ").toLowerCase();
+        return matchesCategory && (!query || searchable.includes(query));
+    });
+    if (state.sort === "rating") return matches.sort((a, b) => b.rating - a.rating);
+    if (state.sort === "delivery") return matches.sort((a, b) => a.deliveryMinutes - b.deliveryMinutes);
+    return matches;
+}
+
+function renderCategories() {
+    const available = [...new Set(state.restaurants.flatMap((restaurant) => restaurant.cuisines))];
+    const categories = [{ name: "All", icon: "✨" }, ...available.map((name) => ({
+        name,
+        icon: CATEGORY_ICONS[name] || "🍽️"
+    }))];
+    categoryList.innerHTML = categories.map((category) => `
+        <button class="category-chip ${category.name === state.selectedCategory ? "active" : ""}"
+            type="button" data-category="${escapeHtml(category.name)}">
+            <span aria-hidden="true">${category.icon}</span>${escapeHtml(category.name)}
+        </button>
+    `).join("");
+}
+
+function renderRestaurants() {
+    const visibleRestaurants = getVisibleRestaurants();
+    document.getElementById("resultCount").textContent =
+        `${visibleRestaurants.length} restaurant${visibleRestaurants.length === 1 ? "" : "s"} found`;
+    if (visibleRestaurants.length === 0) {
+        restaurantGrid.innerHTML = '<div class="empty-state">No restaurants found. Try a different search or cuisine.</div>';
+        return;
+    }
+    restaurantGrid.innerHTML = visibleRestaurants.map((restaurant) => `
+        <article class="restaurant-card" role="button" data-restaurant-id="${escapeHtml(restaurant.id)}" tabindex="0"
+            aria-label="View menu from ${escapeHtml(restaurant.name)}">
+            <div class="restaurant-image">
+                <img src="${escapeHtml(restaurant.image)}" alt="${escapeHtml(restaurant.name)} food" loading="lazy">
+                <span class="offer-ribbon">${escapeHtml(restaurant.offer)}</span>
+            </div>
+            <div class="restaurant-info">
+                <div class="restaurant-title-row">
+                    <h3>${escapeHtml(restaurant.name)}</h3>
+                    <span class="rating-pill">★ ${Number(restaurant.rating).toFixed(1)}</span>
+                </div>
+                <p class="restaurant-cuisines">${restaurant.cuisines.map(escapeHtml).join(" · ")}</p>
+                <div class="restaurant-meta">
+                    <span>◷ ${restaurant.deliveryMinutes} min</span>
+                    <span>${money(restaurant.deliveryFee)} delivery</span>
+                    <span>₹${restaurant.priceForTwo} for two</span>
+                </div>
+            </div>
+        </article>
+    `).join("");
+}
+
+function renderMenu(restaurant) {
+    document.getElementById("menuRestaurantInfo").innerHTML = `
+        <p class="eyebrow">${restaurant.cuisines.map(escapeHtml).join(" · ")}</p>
+        <h2 class="menu-restaurant-title">${escapeHtml(restaurant.name)}</h2>
+        <p class="menu-restaurant-meta">★ ${Number(restaurant.rating).toFixed(1)} · ${restaurant.deliveryMinutes} min · ${money(restaurant.deliveryFee)} delivery</p>
+    `;
+    document.getElementById("menuItems").innerHTML = restaurant.items.map((item) => `
+        <article class="menu-item">
+            <div>
+                <h3>${item.veg ? "🟢 " : "🔴 "}${escapeHtml(item.name)}</h3>
+                <p>${escapeHtml(item.description)}</p>
+                <div class="menu-item-price">${money(item.price)}</div>
+            </div>
+            <button class="add-item-button" type="button" data-add-item="${escapeHtml(item.id)}">ADD</button>
+        </article>
+    `).join("");
+    const cartBelongsToRestaurant = state.cart.restaurantId === restaurant.id;
+    document.getElementById("menuCartButton").textContent = cartBelongsToRestaurant && state.cart.items.length
+        ? `View cart · ${state.cart.items.reduce((sum, item) => sum + item.quantity, 0)} items`
+        : "View cart";
+}
+
+function renderCart() {
+    const lines = getCartLines();
+    const restaurant = getRestaurant(state.cart.restaurantId);
+    const totalQuantity = lines.reduce((sum, item) => sum + item.quantity, 0);
+    document.getElementById("cartCount").textContent = totalQuantity;
+    document.getElementById("cartRestaurantName").textContent = restaurant ? restaurant.name : "";
+    document.getElementById("checkoutTotal").textContent = money(cartTotal());
+
+    if (lines.length === 0) {
+        document.getElementById("cartLines").innerHTML = '<div class="cart-empty">Your cart is empty. Choose a restaurant to get started.</div>';
+        document.getElementById("billSummary").innerHTML = "";
+        document.querySelector("#checkoutForm button[type='submit']").disabled = true;
+        return;
+    }
+
+    document.querySelector("#checkoutForm button[type='submit']").disabled = false;
+    document.getElementById("cartLines").innerHTML = lines.map((item) => `
+        <div class="cart-line">
+            <span>${escapeHtml(item.name)}</span>
+            <span class="quantity-picker">
+                <button type="button" data-cart-change="${escapeHtml(item.id)}" data-delta="-1" aria-label="Remove one ${escapeHtml(item.name)}">−</button>
+                ${item.quantity}
+                <button type="button" data-cart-change="${escapeHtml(item.id)}" data-delta="1" aria-label="Add one ${escapeHtml(item.name)}">+</button>
+            </span>
+            <strong class="cart-line-price">${money(item.price * item.quantity)}</strong>
+        </div>
+    `).join("");
+    document.getElementById("billSummary").innerHTML = `
+        <div class="bill-row"><span>Item total</span><span>${money(cartSubtotal())}</span></div>
+        <div class="bill-row"><span>Delivery fee</span><span>${money(restaurant.deliveryFee)}</span></div>
+        <div class="bill-row"><span>Platform fee</span><span>${money(5)}</span></div>
+        <div class="bill-row bill-total"><span>To pay · Cash on delivery</span><span>${money(cartTotal())}</span></div>
+    `;
+}
+
+function openRestaurant(restaurantId) {
+    const restaurant = getRestaurant(restaurantId);
+    if (!restaurant) return;
+    state.currentRestaurant = restaurant;
+    renderMenu(restaurant);
+    menuDialog.showModal();
+}
+
+function addToCart(itemId) {
+    const restaurant = state.currentRestaurant;
+    if (!restaurant) return;
+    if (state.cart.restaurantId && state.cart.restaurantId !== restaurant.id) {
+        const previousRestaurant = getRestaurant(state.cart.restaurantId);
+        const shouldReplace = window.confirm(
+            `Your cart has items from ${previousRestaurant ? previousRestaurant.name : "another restaurant"}. Start a new cart with ${restaurant.name}?`
+        );
+        if (!shouldReplace) return;
+        state.cart = { restaurantId: null, items: [] };
+    }
+    state.cart.restaurantId = restaurant.id;
+    const existing = state.cart.items.find((item) => item.itemId === itemId);
+    if (existing) existing.quantity += 1;
+    else state.cart.items.push({ itemId, quantity: 1 });
+    saveCart();
+    renderCart();
+    renderMenu(restaurant);
+    showToast("Added to your cart.");
+}
+
+function changeCartQuantity(itemId, delta) {
+    const item = state.cart.items.find((cartItem) => cartItem.itemId === itemId);
+    if (!item) return;
+    item.quantity += delta;
+    if (item.quantity <= 0) state.cart.items = state.cart.items.filter((cartItem) => cartItem.itemId !== itemId);
+    if (state.cart.items.length === 0) state.cart.restaurantId = null;
+    saveCart();
+    renderCart();
+}
+
+function renderTracking(order) {
+    const currentStep = DELIVERY_STATUSES.indexOf(order.status);
+    const cancelled = order.status === "Cancelled";
+    const lines = order.items.map((item) => `
+        <div>${escapeHtml(item.name)} × ${item.quantity}<span> · ${money(item.lineTotal)}</span></div>
+    `).join("");
+    document.getElementById("trackingDetails").innerHTML = `
+        <div class="tracking-details">
+            <h3>${escapeHtml(order.restaurantName)} · ${escapeHtml(order.id)}</h3>
+            <p>Placed ${new Date(order.createdAt).toLocaleString("en-IN")}</p>
+            <div class="tracking-order-lines">${lines}</div>
+            <div class="tracking-total"><span>${cancelled ? "Order cancelled" : `Status: ${escapeHtml(order.status)}`}</span><span>${money(order.total)}</span></div>
+            ${cancelled ? "" : `<div class="tracking-progress">${DELIVERY_STATUSES.map((status, index) =>
+                `<span class="tracking-step ${index <= currentStep ? "done" : ""}">${status}</span>`
+            ).join("")}</div>`}
+        </div>
+    `;
+}
+
+function startTrackingRefresh() {
+    window.clearInterval(trackingRefreshTimer);
+    trackingRefreshTimer = window.setInterval(async () => {
+        if (!trackingDialog.open || !trackedOrderId) return;
+        try {
+            const order = await requestJson(`/api/orders/${encodeURIComponent(trackedOrderId)}`);
+            if (order.status === "Delivered" || order.status === "Cancelled") {
+                window.clearInterval(trackingRefreshTimer);
+            }
+            renderTracking(order);
+        } catch (error) {
+            document.getElementById("trackingDetails").innerHTML =
+                `<p class="form-message">${escapeHtml(error.message)}</p>`;
+            window.clearInterval(trackingRefreshTimer);
+        }
+    }, 15000);
+}
+
+categoryList.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-category]");
+    if (!button) return;
+    state.selectedCategory = button.dataset.category;
+    renderCategories();
+    renderRestaurants();
+});
+
+restaurantGrid.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-restaurant-id]");
+    if (card) openRestaurant(card.dataset.restaurantId);
+});
+
+restaurantGrid.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const card = event.target.closest("[data-restaurant-id]");
+    if (!card) return;
+    event.preventDefault();
+    openRestaurant(card.dataset.restaurantId);
+});
+
+document.getElementById("restaurantSearch").addEventListener("input", (event) => {
+    state.search = event.target.value;
+    renderRestaurants();
+});
+
+document.getElementById("sortRestaurants").addEventListener("change", (event) => {
+    state.sort = event.target.value;
+    renderRestaurants();
+});
+
+document.getElementById("menuItems").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-add-item]");
+    if (button) addToCart(button.dataset.addItem);
+});
+
+document.getElementById("menuCartButton").addEventListener("click", () => {
+    menuDialog.close();
+    renderCart();
+    cartDialog.showModal();
+});
+
+document.getElementById("cartLines").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-cart-change]");
+    if (button) changeCartQuantity(button.dataset.cartChange, Number(button.dataset.delta));
+});
+
+document.getElementById("openCartButton").addEventListener("click", () => {
+    renderCart();
+    cartDialog.showModal();
+});
+
+document.querySelectorAll("[data-close]").forEach((button) => {
+    button.addEventListener("click", () => document.getElementById(button.dataset.close).close());
+});
+
+document.querySelectorAll("dialog").forEach((dialog) => {
+    dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+});
+
+document.getElementById("checkoutForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    checkoutMessage.textContent = "";
+    if (!state.cart.restaurantId || state.cart.items.length === 0) {
+        checkoutMessage.textContent = "Your cart is empty.";
+        return;
+    }
+
+    const submitButton = event.currentTarget.querySelector("button[type='submit']");
+    submitButton.disabled = true;
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    try {
+        const order = await requestJson("/api/orders", {
+            method: "POST",
+            body: JSON.stringify({
+                ...values,
+                restaurantId: state.cart.restaurantId,
+                items: state.cart.items,
+                paymentMethod: "cash_on_delivery"
+            })
+        });
+        state.cart = { restaurantId: null, items: [] };
+        saveCart();
+        renderCart();
+        event.currentTarget.reset();
+        cartDialog.close();
+        trackedOrderId = order.id;
+        document.getElementById("trackingOrderId").value = order.id;
+        renderTracking(order);
+        trackingDialog.showModal();
+        startTrackingRefresh();
+        showToast(`Order placed. Your order ID is ${order.id}.`);
+    } catch (error) {
+        checkoutMessage.textContent = error.message;
+    } finally {
+        submitButton.disabled = state.cart.items.length === 0;
+    }
+});
+
+document.getElementById("trackOrderButton").addEventListener("click", () => trackingDialog.showModal());
+
+document.getElementById("trackingForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const orderId = document.getElementById("trackingOrderId").value.trim().toUpperCase();
+    const trackingDetails = document.getElementById("trackingDetails");
+    trackingDetails.innerHTML = '<p class="notice">Looking up your order…</p>';
+    try {
+        const order = await requestJson(`/api/orders/${encodeURIComponent(orderId)}`);
+        trackedOrderId = order.id;
+        renderTracking(order);
+        startTrackingRefresh();
+    } catch (error) {
+        trackingDetails.innerHTML = `<p class="form-message">${escapeHtml(error.message)}</p>`;
+    }
+});
+
+trackingDialog.addEventListener("close", () => {
+    window.clearInterval(trackingRefreshTimer);
+});
+
+async function startStore() {
+    try {
+        state.restaurants = await requestJson("/api/restaurants");
+        loadCart();
+        renderCategories();
+        renderRestaurants();
+        renderCart();
+    } catch (error) {
+        restaurantGrid.innerHTML = `<div class="empty-state">${escapeHtml(error.message)} Make sure the FoodExpress server is running.</div>`;
+        document.getElementById("resultCount").textContent = "";
+    }
+}
+
+startStore();
