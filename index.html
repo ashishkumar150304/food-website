@@ -120,6 +120,121 @@
             border-radius: 5px;
             cursor: pointer;
         }
+
+        /* Login and Signup */
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-actions a {
+            margin-left: 0;
+        }
+        .auth-btn {
+            background: white;
+            color: #e63946;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .auth-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.55);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-modal.active {
+            display: flex;
+        }
+        .auth-box {
+            background: white;
+            width: min(420px, 100%);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            position: relative;
+        }
+        .close-auth {
+            position: absolute;
+            right: 14px;
+            top: 10px;
+            border: none;
+            background: none;
+            font-size: 26px;
+            cursor: pointer;
+            color: #777;
+        }
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .auth-tab {
+            flex: 1;
+            border: none;
+            background: none;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #777;
+            cursor: pointer;
+        }
+        .auth-tab.active {
+            color: #e63946;
+            border-bottom: 3px solid #e63946;
+        }
+        .auth-form {
+            display: none;
+        }
+        .auth-form.active {
+            display: block;
+        }
+        .auth-form input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        .auth-submit {
+            width: 100%;
+            border: none;
+            border-radius: 6px;
+            background: #e63946;
+            color: white;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .auth-message {
+            min-height: 20px;
+            margin-top: 12px;
+            text-align: center;
+            color: #2a7a2a;
+            font-size: 14px;
+        }
+        @media (max-width: 700px) {
+            .navbar {
+                padding: 15px 20px;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            .navbar h1 {
+                font-size: 20px;
+            }
+            .nav-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
     </style>
 </head>
 <body>
@@ -127,10 +242,11 @@
     <!-- Navbar -->
     <nav class="navbar">
         <h1>🍔 FoodExpress</h1>
-        <div>
+        <div class="nav-actions">
             <a href="#">Home</a>
             <a href="#">Menu</a>
             <a href="#">Contact</a>
+            <button class="auth-btn" id="openAuth">Login / Signup</button>
         </div>
     </nav>
 
@@ -180,6 +296,84 @@
             </div>
         </div>
     </section>
+
+    <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <div class="auth-box">
+            <button class="close-auth" id="closeAuth" aria-label="Close">&times;</button>
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Login</button>
+                <button class="auth-tab" data-tab="signup">Signup</button>
+            </div>
+
+            <form class="auth-form active" id="loginForm">
+                <input type="email" name="email" placeholder="Email address" required>
+                <input type="password" name="password" placeholder="Password" minlength="6" required>
+                <button class="auth-submit" type="submit">Login</button>
+            </form>
+
+            <form class="auth-form" id="signupForm">
+                <input type="text" name="name" placeholder="Full name" required>
+                <input type="email" name="email" placeholder="Email address" required>
+                <input type="password" name="password" placeholder="Create password" minlength="6" required>
+                <button class="auth-submit" type="submit">Create Account</button>
+            </form>
+            <p class="auth-message" id="authMessage"></p>
+        </div>
+    </div>
+
+    <script>
+        const authModal = document.getElementById("authModal");
+        const openAuth = document.getElementById("openAuth");
+        const closeAuth = document.getElementById("closeAuth");
+        const authTabs = document.querySelectorAll(".auth-tab");
+        const authForms = document.querySelectorAll(".auth-form");
+        const authMessage = document.getElementById("authMessage");
+
+        function showAuthTab(tabName) {
+            authTabs.forEach((tab) => {
+                tab.classList.toggle("active", tab.dataset.tab === tabName);
+            });
+            authForms.forEach((form) => {
+                form.classList.toggle("active", form.id === `${tabName}Form`);
+            });
+            authMessage.textContent = "";
+        }
+
+        openAuth.addEventListener("click", () => {
+            authModal.classList.add("active");
+            showAuthTab("login");
+        });
+
+        closeAuth.addEventListener("click", () => {
+            authModal.classList.remove("active");
+        });
+
+        authModal.addEventListener("click", (event) => {
+            if (event.target === authModal) {
+                authModal.classList.remove("active");
+            }
+        });
+
+        authTabs.forEach((tab) => {
+            tab.addEventListener("click", () => showAuthTab(tab.dataset.tab));
+        });
+
+        document.getElementById("loginForm").addEventListener("submit", (event) => {
+            event.preventDefault();
+            authMessage.textContent = "Login successful!";
+        });
+
+        document.getElementById("signupForm").addEventListener("submit", (event) => {
+            event.preventDefault();
+            authMessage.textContent = "Account created successfully!";
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                authModal.classList.remove("active");
+            }
+        });
+    </script>
 
 </body>
 </html>
