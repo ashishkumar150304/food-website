@@ -8,16 +8,19 @@ const { randomBytes, createHash, timingSafeEqual } = require("node:crypto");
 const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, "data");
 const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
+const APPLICATIONS_FILE = path.join(DATA_DIR, "partner-applications.json");
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "127.0.0.1";
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
-const SESSION_COOKIE = "foodexpress_admin";
+const SESSION_COOKIE = "chaudhary_admin";
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const PLATFORM_FEE = 5;
+const CITIES = ["Noida", "Greater Noida", "Delhi", "Gurugram"];
 const ORDER_STATUSES = ["Order received", "Preparing", "Out for delivery", "Delivered", "Cancelled"];
 const sessions = new Map();
 const loginAttempts = new Map();
+const applicationAttempts = new Map();
 
 if (ADMIN_PASSWORD.length < 12) {
     console.error("Set ADMIN_PASSWORD to a value with at least 12 characters before starting the server.");
@@ -28,6 +31,7 @@ const restaurants = JSON.parse(fs.readFileSync(path.join(ROOT, "restaurants.json
 const restaurantById = new Map(restaurants.map((restaurant) => [restaurant.id, restaurant]));
 fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(ORDERS_FILE)) fs.writeFileSync(ORDERS_FILE, "[]\n", "utf8");
+if (!fs.existsSync(APPLICATIONS_FILE)) fs.writeFileSync(APPLICATIONS_FILE, "[]\n", "utf8");
 
 function sendJson(response, statusCode, value, headers = {}) {
     response.writeHead(statusCode, {
@@ -77,6 +81,57 @@ function writeOrders(orders) {
     const temporaryFile = `${ORDERS_FILE}.tmp`;
     fs.writeFileSync(temporaryFile, `${JSON.stringify(orders, null, 2)}\n`, "utf8");
     fs.renameSync(temporaryFile, ORDERS_FILE);
+}
+
+function readPartnerApplications() {
+    const applications = JSON.parse(fs.readFileSync(APPLICATIONS_FILE, "utf8"));
+    if (!Array.isArray(applications)) throw new Error("Partner application data must contain a JSON array.");
+    return applications;
+}
+
+function writePartnerApplications(applications) {
+    const temporaryFile = `${APPLICATIONS_FILE}.tmp`;
+    fs.writeFileSync(temporaryFile, `${JSON.stringify(applications, null, 2)}\n`, "utf8");
+    fs.renameSync(temporaryFile, APPLICATIONS_FILE);
+}
+
+function validatePartnerApplication(payload) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+        return { error: "Application details are invalid." };
+    }
+
+    const application = {
+        restaurantName: typeof payload.restaurantName === "string" ? payload.restaurantName.trim() : "",
+        ownerName: typeof payload.ownerName === "string" ? payload.ownerName.trim() : "",
+        phone: typeof payload.phone === "string" ? payload.phone.trim() : "",
+        email: typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "",
+        city: typeof payload.city === "string" ? payload.city.trim() : "",
+        area: typeof payload.area === "string" ? payload.area.trim() : "",
+        cuisines: typeof payload.cuisines === "string" ? payload.cuisines.trim() : "",
+        openingHours: typeof payload.openingHours === "string" ? payload.openingHours.trim() : ""
+    };
+
+    if (application.restaurantName.length < 2 || application.restaurantName.length > 100) {
+        return { error: "Restaurant name must be between 2 and 100 characters." };
+    }
+    if (application.ownerName.length < 2 || application.ownerName.length > 80) {
+        return { error: "Contact name must be between 2 and 80 characters." };
+    }
+    if (!/^[6-9]\d{9}$/.test(application.phone)) return { error: "Enter a valid 10-digit Indian mobile number." };
+    if (application.email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(application.email)) {
+        return { error: "Enter a valid business email address." };
+    }
+    if (!CITIES.includes(application.city)) return { error: "Choose one of the supported launch cities." };
+    if (application.area.length < 2 || application.area.length > 100) return { error: "Enter a valid area or sector." };
+    if (application.cuisines.length < 2 || application.cuisines.length > 160) return { error: "Enter your restaurant's food categories." };
+    if (application.openingHours.length < 3 || application.openingHours.length > 80) {
+        return { error: "Enter your restaurant's opening hours." };
+    }
+
+    application.id = `PA-${randomBytes(6).toString("hex").toUpperCase()}`;
+    application.status = "Pending";
+    application.createdAt = new Date().toISOString();
+    return { application };
 }
 
 function getPublicOrder(order) {
@@ -132,6 +187,9 @@ function validateOrder(payload) {
     if (!/^[6-9]\d{9}$/.test(phone)) return { error: "Enter a valid 10-digit Indian mobile number." };
     if (address.length < 8 || address.length > 300) return { error: "Enter a delivery address between 8 and 300 characters." };
     if (!restaurant) return { error: "The selected restaurant could not be found." };
+    if (restaurant.sampleData && process.env.ALLOW_SAMPLE_ORDERS !== "true") {
+        return { error: "This sample restaurant is not accepting real orders yet." };
+    }
     if (payload.paymentMethod !== "cash_on_delivery") return { error: "Cash on delivery is the only payment method currently available." };
     if (!Array.isArray(payload.items) || payload.items.length < 1 || payload.items.length > 30) {
         return { error: "Add between 1 and 30 menu items to your order." };
@@ -163,7 +221,7 @@ function validateOrder(payload) {
     const deliveryFee = restaurant.deliveryFee;
     return {
         order: {
-            id: `FE-${randomBytes(8).toString("hex").toUpperCase()}`,
+            id: `CH-${randomBytes(8).toString("hex").toUpperCase()}`,
             customerName,
             phone,
             address,
@@ -187,10 +245,16 @@ function serveStatic(request, response, pathname) {
         "/index.html": "home.html",
         "/home.html": "home.html",
         "/admin.html": "admin.html",
+        "/partner.html": "partner.html",
+        "/partner.css": "partner.css",
+        "/partner.js": "partner.js",
         "/admin.css": "admin.css",
         "/styles.css": "styles.css",
         "/store.js": "store.js",
-        "/admin.js": "admin.js"
+        "/admin.js": "admin.js",
+        "/manifest.json": "manifest.json",
+        "/service-worker.js": "service-worker.js",
+        "/icons/chaudhary.svg": "icons/chaudhary.svg"
     };
     const fileName = pages[pathname];
     if (!fileName) return false;
@@ -199,7 +263,9 @@ function serveStatic(request, response, pathname) {
     const contentTypes = {
         ".html": "text/html; charset=utf-8",
         ".css": "text/css; charset=utf-8",
-        ".js": "text/javascript; charset=utf-8"
+        ".js": "text/javascript; charset=utf-8",
+        ".json": "application/manifest+json; charset=utf-8",
+        ".svg": "image/svg+xml"
     };
     response.writeHead(200, {
         "Content-Type": contentTypes[path.extname(filePath)],
@@ -216,8 +282,10 @@ function serveStatic(request, response, pathname) {
 
 async function handleRequest(request, response) {
     let pathname;
+    let requestUrl;
     try {
-        pathname = new URL(request.url, `http://${request.headers.host || "localhost"}`).pathname;
+        requestUrl = new URL(request.url, `http://${request.headers.host || "localhost"}`);
+        pathname = requestUrl.pathname;
     } catch {
         sendError(response, 400, "Invalid request URL.");
         return;
@@ -226,7 +294,47 @@ async function handleRequest(request, response) {
     if ((request.method === "GET" || request.method === "HEAD") && serveStatic(request, response, pathname)) return;
 
     if (request.method === "GET" && pathname === "/api/restaurants") {
-        sendJson(response, 200, restaurants);
+        const city = requestUrl.searchParams.get("city");
+        if (city && !CITIES.includes(city)) {
+            sendError(response, 400, "Choose a supported delivery city.");
+            return;
+        }
+        sendJson(response, 200, city ? restaurants.filter((restaurant) => restaurant.city === city) : restaurants);
+        return;
+    }
+
+    if (request.method === "POST" && pathname === "/api/partner-applications") {
+        const address = request.socket.remoteAddress || "unknown";
+        const attempts = applicationAttempts.get(address) || { count: 0, resetAt: Date.now() + 15 * 60 * 1000 };
+        if (attempts.resetAt <= Date.now()) {
+            attempts.count = 0;
+            attempts.resetAt = Date.now() + 15 * 60 * 1000;
+        }
+        if (attempts.count >= 5) {
+            applicationAttempts.set(address, attempts);
+            sendError(response, 429, "Too many applications from this connection. Try again later.");
+            return;
+        }
+        const payload = await readJsonBody(request);
+        const result = validatePartnerApplication(payload);
+        if (result.error) {
+            sendError(response, 400, result.error);
+            return;
+        }
+        const applications = readPartnerApplications();
+        const duplicate = applications.find((application) =>
+            application.status !== "Rejected" &&
+            (application.phone === result.application.phone || application.email === result.application.email)
+        );
+        if (duplicate) {
+            sendError(response, 409, "An application with this phone or email is already being reviewed.");
+            return;
+        }
+        applications.push(result.application);
+        writePartnerApplications(applications);
+        attempts.count += 1;
+        applicationAttempts.set(address, attempts);
+        sendJson(response, 201, { id: result.application.id, status: result.application.status });
         return;
     }
 
@@ -244,7 +352,7 @@ async function handleRequest(request, response) {
         return;
     }
 
-    const publicOrderMatch = pathname.match(/^\/api\/orders\/(FE-[A-F0-9]{16})$/i);
+    const publicOrderMatch = pathname.match(/^\/api\/orders\/(CH-[A-F0-9]{16})$/i);
     if (request.method === "GET" && publicOrderMatch) {
         const order = readOrders().find((item) => item.id.toUpperCase() === publicOrderMatch[1].toUpperCase());
         if (!order) {
@@ -306,7 +414,33 @@ async function handleRequest(request, response) {
         return;
     }
 
-    const statusMatch = pathname.match(/^\/api\/admin\/orders\/(FE-[A-F0-9]{16})\/status$/i);
+    if (request.method === "GET" && pathname === "/api/admin/partner-applications") {
+        sendJson(response, 200, readPartnerApplications().slice().reverse());
+        return;
+    }
+
+    const applicationStatusMatch = pathname.match(/^\/api\/admin\/partner-applications\/(PA-[A-F0-9]{12})\/status$/i);
+    if (request.method === "PATCH" && applicationStatusMatch) {
+        const payload = await readJsonBody(request);
+        const validStatuses = ["Pending", "Approved for setup", "Rejected"];
+        if (!payload || typeof payload !== "object" || Array.isArray(payload) || !validStatuses.includes(payload.status)) {
+            sendError(response, 400, "Choose a valid application status.");
+            return;
+        }
+        const applications = readPartnerApplications();
+        const application = applications.find((item) => item.id.toUpperCase() === applicationStatusMatch[1].toUpperCase());
+        if (!application) {
+            sendError(response, 404, "Partner application not found.");
+            return;
+        }
+        application.status = payload.status;
+        application.reviewedAt = new Date().toISOString();
+        writePartnerApplications(applications);
+        sendJson(response, 200, { id: application.id, status: application.status });
+        return;
+    }
+
+    const statusMatch = pathname.match(/^\/api\/admin\/orders\/(CH-[A-F0-9]{16})\/status$/i);
     if (request.method === "PATCH" && statusMatch) {
         const payload = await readJsonBody(request);
         if (!payload || typeof payload !== "object" || Array.isArray(payload) || !ORDER_STATUSES.includes(payload.status)) {
@@ -339,7 +473,7 @@ const server = http.createServer((request, response) => {
 });
 
 server.listen(PORT, HOST, () => {
-    console.log(`FoodExpress is running at http://${HOST}:${PORT}`);
+    console.log(`Chaudhary preview is running at http://${HOST}:${PORT}`);
     console.log(`Admin username: ${ADMIN_USERNAME}`);
     console.log("Order data is stored in data/orders.json. Keep this file private.");
 });

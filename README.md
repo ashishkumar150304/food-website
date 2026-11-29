@@ -1,6 +1,10 @@
-# FoodExpress delivery app
+# Chaudhary marketplace preview
 
-This project is a small full-stack food delivery starter: customers can browse restaurants, search and filter menus, place cash-on-delivery orders, and track order status. Restaurant staff can sign in to a separate dashboard and update orders. Orders are saved by the server in `data/orders.json`, not in a customer's browser.
+This is the first development milestone for the proposed Chaudhary food marketplace. It has city-filtered sample restaurant cards and a restaurant partner application form. Partner applications are stored on the server and can be reviewed from the protected admin page. It does not yet include restaurant self-service/menu management, rider accounts/assignment, a native Android app, or online payments.
+
+The customer storefront includes an install prompt for supported Android browsers. This is a PWA shortcut, not a Play Store Android package.
+
+The restaurant data is fictional sample data for layout testing. It is not sourced from real restaurants, and sample restaurants cannot receive real orders unless `ALLOW_SAMPLE_ORDERS=true` is enabled for local testing.
 
 ## Run on Windows
 
@@ -13,17 +17,19 @@ This project is a small full-stack food delivery starter: customers can browse r
    npm start
    ```
 
-3. Open `http://localhost:3000` for the customer site.
-4. Open `http://localhost:3000/admin.html` for the admin dashboard and sign in with the values configured above.
+3. Open `http://localhost:3000` for the customer preview.
+4. Open `http://localhost:3000/partner.html` to submit a restaurant application.
+5. Open `http://localhost:3000/admin.html` to review applications.
 
-The server creates `data/orders.json` automatically. Keep order data and admin credentials private. Admin sessions are cleared when the server restarts.
+For local-only checkout testing with fictional sample restaurants, set `$env:ALLOW_SAMPLE_ORDERS = "true"` before starting the server. This must not be enabled for a public launch.
 
-## Using another device on the same trusted network
+## Current development limits
 
-Set `HOST` to `0.0.0.0` before starting the server, then open `http://<computer-LAN-IP>:3000` from the other device. The computer running Node must stay on. Do not expose this development server directly to the public internet; public deployment should use HTTPS, a managed database, backups, and production-grade authentication.
+- The four launch cities are Noida, Greater Noida, Delhi and Gurugram.
+- Partner applications are leads for manual review; approval does not yet create a restaurant account or publish a menu.
+- Checkout currently supports cash on delivery only. Online UPI/card/netbanking requires a verified payment-gateway account and server-side integration.
+- COD cancellation restrictions require verified customer identity/OTP. Phone numbers in this preview are not verified.
+- There is no native Android customer/rider app, rider assignment, live location, public hosting, or production database yet.
+- Do not use real customer, restaurant, payment, or rider data in this preview. Partner contacts are stored locally in `data/partner-applications.json`, which is excluded from Git.
 
-## Current scope
-
-- The included restaurants and menu are sample data in `restaurants.json`.
-- Checkout currently supports cash on delivery only. Online payments require a payment provider account and server-side credentials.
-- This is a starter application, not a production-ready clone of another food delivery service.
+This preview is not ready for public orders or production deployment. A live launch needs restaurant verification and menu ownership, business/legal checks, payment and OTP providers, rider operations, secure production hosting/database, and Android app publishing.

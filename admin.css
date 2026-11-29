@@ -24,6 +24,12 @@
 .admin-orders-heading label { color: #777; font-size: 12px; }
 .admin-orders-heading select { margin-left: 5px; padding: 8px; border: 1px solid #ddd; border-radius: 5px; background: white; }
 .admin-orders-list { display: grid; gap: 14px; }
+.partner-applications-section { margin: 30px 0; }
+.partner-application-card { padding: 17px; border: 1px solid #ececec; border-radius: 10px; background: #fff; }
+.partner-application-card h3 { margin: 0 0 7px; font-size: 15px; }
+.partner-application-card p { margin: 4px 0; color: #666; font-size: 12px; }
+.partner-application-actions { display: flex; gap: 8px; margin-top: 12px; }
+.reject-button { color: #a42b2b; }
 .admin-order-card { padding: 19px; border: 1px solid #ececec; border-radius: 10px; background: #fff; }
 .admin-order-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #eee; }
 .admin-order-top h3 { margin: 0 0 5px; font: 700 15px Manrope, sans-serif; }.admin-order-top p { margin: 0; color: #888; font-size: 11px; }

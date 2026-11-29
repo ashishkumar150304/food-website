@@ -7,9 +7,12 @@ const loginMessage = document.getElementById("loginMessage");
 const dashboardMessage = document.getElementById("dashboardMessage");
 const ordersContainer = document.getElementById("adminOrders");
 const statsContainer = document.getElementById("adminStats");
+const applicationsContainer = document.getElementById("partnerApplications");
 const orderFilter = document.getElementById("orderFilter");
 const statuses = ["Order received", "Preparing", "Out for delivery", "Delivered", "Cancelled"];
+const applicationStatuses = ["Pending", "Approved for setup", "Rejected"];
 let orders = [];
+let applications = [];
 
 function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, (character) => ({
@@ -98,6 +101,39 @@ async function loadOrders() {
     renderOrders();
 }
 
+function renderPartnerApplications() {
+    if (applications.length === 0) {
+        applicationsContainer.innerHTML = '<div class="admin-empty">No restaurant applications yet.</div>';
+        return;
+    }
+
+    applicationsContainer.innerHTML = applications.map((application) => `
+        <article class="partner-application-card">
+            <h3>${escapeHtml(application.restaurantName)} · ${escapeHtml(application.city)} / ${escapeHtml(application.area)}</h3>
+            <p><strong>Contact:</strong> ${escapeHtml(application.ownerName)} · ${escapeHtml(application.phone)} · ${escapeHtml(application.email)}</p>
+            <p><strong>Cuisine:</strong> ${escapeHtml(application.cuisines)} · <strong>Hours:</strong> ${escapeHtml(application.openingHours)}</p>
+            <p><strong>Application:</strong> ${escapeHtml(application.status)} · ${new Date(application.createdAt).toLocaleString("en-IN")}</p>
+            <div class="partner-application-actions">
+                <select aria-label="Application status for ${escapeHtml(application.restaurantName)}" data-application-status="${escapeHtml(application.id)}">
+                    ${applicationStatuses.map((status) =>
+                        `<option value="${status}" ${application.status === status ? "selected" : ""}>${status}</option>`
+                    ).join("")}
+                </select>
+                <button class="secondary-button" type="button" data-save-application="${escapeHtml(application.id)}">Save status</button>
+            </div>
+        </article>
+    `).join("");
+}
+
+async function loadPartnerApplications() {
+    applications = await requestJson("/api/admin/partner-applications");
+    renderPartnerApplications();
+}
+
+async function loadDashboardData() {
+    await Promise.all([loadOrders(), loadPartnerApplications()]);
+}
+
 loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     loginMessage.textContent = "";
@@ -106,9 +142,18 @@ loginForm.addEventListener("submit", async (event) => {
     try {
         await requestJson("/api/admin/login", { method: "POST", body: JSON.stringify(credentials) });
         showDashboard(true);
-        await loadOrders();
+        await loadDashboardData();
     } catch (error) {
         loginMessage.textContent = error.message;
+    }
+});
+
+document.getElementById("refreshApplicationsButton").addEventListener("click", async () => {
+    dashboardMessage.textContent = "";
+    try {
+        await loadPartnerApplications();
+    } catch (error) {
+        dashboardMessage.textContent = error.message;
     }
 });
 
@@ -156,18 +201,43 @@ ordersContainer.addEventListener("click", async (event) => {
     }
 });
 
+applicationsContainer.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-save-application]");
+    if (!button) return;
+    const applicationId = button.dataset.saveApplication;
+    const select = applicationsContainer.querySelector(
+        `[data-application-status="${CSS.escape(applicationId)}"]`
+    );
+    button.disabled = true;
+    dashboardMessage.textContent = "";
+    try {
+        await requestJson(`/api/admin/partner-applications/${encodeURIComponent(applicationId)}/status`, {
+            method: "PATCH",
+            body: JSON.stringify({ status: select.value })
+        });
+        await loadPartnerApplications();
+        dashboardMessage.textContent = `Application ${applicationId} updated.`;
+        dashboardMessage.style.color = "#267e3e";
+    } catch (error) {
+        dashboardMessage.textContent = error.message;
+        dashboardMessage.style.color = "#b33131";
+        button.disabled = false;
+    }
+});
+
 requestJson("/api/admin/orders")
-    .then((result) => {
+    .then(async (result) => {
         orders = result;
         showDashboard(true);
         renderOrders();
+        await loadPartnerApplications();
     })
     .catch(() => showDashboard(false));
 
 window.setInterval(async () => {
     if (dashboard.hidden) return;
     try {
-        await loadOrders();
+        await loadDashboardData();
     } catch (error) {
         dashboardMessage.textContent = error.message;
         dashboardMessage.style.color = "#b33131";

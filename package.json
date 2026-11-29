@@ -1,8 +1,8 @@
 {
-  "name": "foodexpress-delivery",
+  "name": "chaudhary-delivery",
   "version": "1.0.0",
   "private": true,
-  "description": "A full-stack food delivery demo with restaurant browsing, ordering and admin tracking.",
+  "description": "A food marketplace preview with city browsing and restaurant partner applications.",
   "scripts": {
     "start": "node server.js"
   },

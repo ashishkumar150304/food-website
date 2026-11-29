@@ -1,0 +1,17 @@
+.partner-page { min-height: 100vh; background: #fff8f1; }
+.partner-page .site-header { justify-content: space-between; }
+.back-to-store { color: var(--orange-dark); font-size: 13px; font-weight: 700; }
+.partner-main { width: min(760px, 92%); margin: 0 auto; padding: 55px 0 80px; }
+.partner-card { padding: clamp(22px, 5vw, 42px); border: 1px solid #f0e8df; border-radius: 17px; background: #fff; box-shadow: var(--shadow); }
+.partner-card h1 { margin: 0 0 12px; font: 800 clamp(28px, 5vw, 40px)/1.15 Manrope, sans-serif; letter-spacing: -1px; }
+.partner-intro { max-width: 570px; color: #777; font-size: 14px; line-height: 1.6; }
+.partner-form { display: grid; gap: 17px; margin-top: 22px; }
+.partner-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+.partner-form label { display: grid; gap: 7px; color: #555; font-size: 12px; font-weight: 700; }
+.partner-form input, .partner-form select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; background: #fff; outline-color: var(--orange); font-size: 13px; }
+.partner-form .form-message:empty { display: none; }
+.partner-form .sample-data-notice { margin: 0; line-height: 1.5; }
+@media (max-width: 600px) {
+    .partner-main { padding-top: 28px; }
+    .partner-form-grid { grid-template-columns: 1fr; }
+}

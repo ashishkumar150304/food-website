@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Chaudhary Food Delivery",
+  "short_name": "Chaudhary",
+  "description": "Order food from local restaurants with Chaudhary.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff8f1",
+  "theme_color": "#fc8019",
+  "icons": [
+    {
+      "src": "/icons/chaudhary.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 "use strict";
 
-const CART_STORAGE_KEY = "foodExpressPlatformCart";
+const CART_STORAGE_KEY = "chaudharyMarketplaceCart";
+const CITY_STORAGE_KEY = "chaudharyDeliveryCity";
+const SUPPORTED_CITIES = ["Noida", "Greater Noida", "Delhi", "Gurugram"];
 const DELIVERY_STATUSES = ["Order received", "Preparing", "Out for delivery", "Delivered"];
 const CATEGORY_ICONS = {
     "North Indian": "🍛", Biryani: "🍚", Italian: "🍝", Pizza: "🍕", Pasta: "🍝",
@@ -11,6 +13,9 @@ const CATEGORY_ICONS = {
 
 const state = {
     restaurants: [],
+    city: SUPPORTED_CITIES.includes(localStorage.getItem(CITY_STORAGE_KEY))
+        ? localStorage.getItem(CITY_STORAGE_KEY)
+        : "Noida",
     selectedCategory: "All",
     search: "",
     sort: "recommended",
@@ -157,6 +162,7 @@ function renderRestaurants() {
                     <span class="rating-pill">★ ${Number(restaurant.rating).toFixed(1)}</span>
                 </div>
                 <p class="restaurant-cuisines">${restaurant.cuisines.map(escapeHtml).join(" · ")}</p>
+                <p class="restaurant-cuisines">${escapeHtml(restaurant.area)}, ${escapeHtml(restaurant.city)}</p>
                 <div class="restaurant-meta">
                     <span>◷ ${restaurant.deliveryMinutes} min</span>
                     <span>${money(restaurant.deliveryFee)} delivery</span>
@@ -331,6 +337,34 @@ document.getElementById("sortRestaurants").addEventListener("change", (event) =>
     renderRestaurants();
 });
 
+const citySelect = document.getElementById("citySelect");
+citySelect.value = state.city;
+citySelect.addEventListener("change", async () => {
+    const nextCity = citySelect.value;
+    if (state.cart.items.length > 0) {
+        const shouldClearCart = window.confirm("Changing your delivery city will clear the current cart. Continue?");
+        if (!shouldClearCart) {
+            citySelect.value = state.city;
+            return;
+        }
+        state.cart = { restaurantId: null, items: [] };
+        saveCart();
+        renderCart();
+    }
+
+    state.city = nextCity;
+    localStorage.setItem(CITY_STORAGE_KEY, nextCity);
+    restaurantGrid.innerHTML = '<div class="empty-state">Finding restaurants in your city…</div>';
+    try {
+        state.restaurants = await requestJson(`/api/restaurants?city=${encodeURIComponent(state.city)}`);
+        state.selectedCategory = "All";
+        renderCategories();
+        renderRestaurants();
+    } catch (error) {
+        restaurantGrid.innerHTML = `<div class="empty-state">${escapeHtml(error.message)}</div>`;
+    }
+});
+
 document.getElementById("menuItems").addEventListener("click", (event) => {
     const button = event.target.closest("[data-add-item]");
     if (button) addToCart(button.dataset.addItem);
@@ -424,15 +458,41 @@ trackingDialog.addEventListener("close", () => {
 
 async function startStore() {
     try {
-        state.restaurants = await requestJson("/api/restaurants");
+        state.restaurants = await requestJson(`/api/restaurants?city=${encodeURIComponent(state.city)}`);
         loadCart();
         renderCategories();
         renderRestaurants();
         renderCart();
     } catch (error) {
-        restaurantGrid.innerHTML = `<div class="empty-state">${escapeHtml(error.message)} Make sure the FoodExpress server is running.</div>`;
+        restaurantGrid.innerHTML = `<div class="empty-state">${escapeHtml(error.message)} Make sure the Chaudhary server is running.</div>`;
         document.getElementById("resultCount").textContent = "";
     }
 }
 
 startStore();
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/service-worker.js").catch((error) => {
+        console.error("Could not register the app service worker:", error);
+    });
+}
+
+let deferredInstallPrompt;
+const installAppButton = document.getElementById("installAppButton");
+window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installAppButton.hidden = false;
+});
+
+installAppButton.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installAppButton.hidden = true;
+});
+
+window.addEventListener("appinstalled", () => {
+    installAppButton.hidden = true;
+});

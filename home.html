@@ -4,26 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fc8019">
-    <title>FoodExpress — Food delivered</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icons/chaudhary.svg" type="image/svg+xml">
+    <title>Chaudhary — Food delivered</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/store.js" defer></script>
 </head>
 <body>
     <header class="site-header">
-        <a class="brand" href="/" aria-label="FoodExpress home">
-            <span class="brand-mark">f</span>
-            <span>FoodExpress</span>
+        <a class="brand" href="/" aria-label="Chaudhary home">
+            <span class="brand-mark">C</span>
+            <span>Chaudhary</span>
         </a>
         <div class="delivery-location">
             <span class="location-icon" aria-hidden="true">⌖</span>
-            <div>
+            <label>
                 <strong>Delivering to</strong>
-                <span>Enter your address at checkout</span>
-            </div>
+                <select id="citySelect" aria-label="Choose delivery city">
+                    <option value="Noida">Noida</option>
+                    <option value="Greater Noida">Greater Noida</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Gurugram">Gurugram</option>
+                </select>
+            </label>
         </div>
         <nav class="header-actions" aria-label="Main navigation">
             <a href="#restaurants">Restaurants</a>
             <button class="text-button" id="trackOrderButton" type="button">Track order</button>
+            <button class="text-button" id="installAppButton" type="button" hidden>Install app</button>
             <button class="cart-button" id="openCartButton" type="button">
                 <span aria-hidden="true">▣</span> Cart <span class="cart-count" id="cartCount">0</span>
             </button>
@@ -33,9 +41,9 @@
     <main>
         <section class="hero">
             <div class="hero-content">
-                <p class="eyebrow">GOOD FOOD. GREAT MOOD.</p>
+                <p class="eyebrow">CHAUDHARY · GOOD FOOD, DELIVERED</p>
                 <h1>Your next<br><span>great meal</span> is here.</h1>
-                <p class="hero-copy">Discover the best food from your favourite local restaurants.</p>
+                <p class="hero-copy">Discover local restaurants and order your next favourite meal.</p>
                 <label class="search-box">
                     <span aria-hidden="true">⌕</span>
                     <input id="restaurantSearch" type="search" placeholder="Search restaurants or dishes" autocomplete="off">
@@ -71,16 +79,18 @@
                     </select>
                 </label>
             </div>
+            <p class="sample-data-notice">Preview only: these are sample listings, not real partner restaurants. Real listings go live after restaurant verification.</p>
             <p class="result-count" id="resultCount" aria-live="polite"></p>
             <div class="restaurant-grid" id="restaurantGrid" aria-live="polite"></div>
         </section>
     </main>
 
     <footer class="site-footer">
-        <a class="brand footer-brand" href="/"><span class="brand-mark">f</span><span>FoodExpress</span></a>
+        <a class="brand footer-brand" href="/"><span class="brand-mark">C</span><span>Chaudhary</span></a>
         <p>Good food brings us together.</p>
-        <a href="/admin.html">Restaurant admin</a>
-        <small>Demo ordering platform · Cash on delivery</small>
+        <a href="/partner.html">List your restaurant</a>
+        <a href="/admin.html">Admin</a>
+        <small>Preview build · Sample restaurants</small>
     </footer>
 
     <dialog class="app-dialog menu-dialog" id="menuDialog">
@@ -121,7 +131,7 @@
         <form class="tracking-form" id="trackingForm">
             <label for="trackingOrderId">Order ID</label>
             <div class="tracking-input-row">
-                <input id="trackingOrderId" placeholder="e.g. FE-123ABC" required>
+                <input id="trackingOrderId" placeholder="e.g. CH-1234567890ABCDEF" required>
                 <button class="primary-button" type="submit">Track</button>
             </div>
         </form>

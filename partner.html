@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Partner with Chaudhary</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/partner.css">
+    <script src="/partner.js" defer></script>
+</head>
+<body class="partner-page">
+    <header class="site-header">
+        <a class="brand" href="/"><span class="brand-mark">C</span><span>Chaudhary</span></a>
+        <a class="back-to-store" href="/">← Back to food</a>
+    </header>
+    <main class="partner-main">
+        <section class="partner-card">
+            <p class="eyebrow">GROW WITH CHAUDHARY</p>
+            <h1>Bring your restaurant online</h1>
+            <p class="partner-intro">Tell us about your restaurant. Our team will verify the details and contact you before anything is listed.</p>
+            <div class="sample-data-notice">This is an application, not an instant listing. Do not enter bank details or passwords here.</div>
+            <form id="partnerApplicationForm" class="partner-form">
+                <div class="partner-form-grid">
+                    <label>Restaurant name<input name="restaurantName" maxlength="100" required></label>
+                    <label>Owner/contact name<input name="ownerName" maxlength="80" required></label>
+                    <label>Business phone<input name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit number" required></label>
+                    <label>Business email<input name="email" type="email" maxlength="120" required></label>
+                    <label>Launch city
+                        <select name="city" required>
+                            <option value="">Choose city</option>
+                            <option>Noida</option>
+                            <option>Greater Noida</option>
+                            <option>Delhi</option>
+                            <option>Gurugram</option>
+                        </select>
+                    </label>
+                    <label>Area / sector<input name="area" maxlength="100" required></label>
+                    <label>Food categories<input name="cuisines" maxlength="160" placeholder="e.g. North Indian, Biryani" required></label>
+                    <label>Opening hours<input name="openingHours" maxlength="80" placeholder="e.g. 11:00 AM–10:30 PM" required></label>
+                </div>
+                <button class="primary-button full-button" type="submit">Send application</button>
+                <p class="form-message" id="partnerMessage" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
