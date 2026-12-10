@@ -1,760 +1,167 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta http-equiv="refresh" content="0;url=http://localhost:3000/">
-    <script>window.location.replace("http://localhost:3000/");</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meri Food Website</title>
-    <style>
-        /* Basic Styling */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-        body {
-            background-color: #f8f9fa;
-        }
-
-        /* Navbar (Top Menu) */
-        .navbar {
-            background-color: #e63946;
-            padding: 15px 50px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            color: white;
-        }
-        .navbar h1 {
-            font-size: 24px;
-        }
-        .navbar a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-            font-weight: bold;
-        }
-
-        /* Hero Section (Banner) */
-        .hero {
-            background-color: #ffb703;
-            text-align: center;
-            padding: 60px 20px;
-        }
-        .hero h1 {
-            font-size: 40px;
-            color: #333;
-            margin-bottom: 10px;
-        }
-        .hero p {
-            font-size: 18px;
-            color: #555;
-            margin-bottom: 20px;
-        }
-        .hero button {
-            background-color: #e63946;
-            color: white;
-            padding: 12px 25px;
-            border: none;
-            border-radius: 5px;
-            font-size: 18px;
-            cursor: pointer;
-        }
-
-        /* Food Menu Section */
-        .menu-section {
-            padding: 40px;
-            text-align: center;
-        }
-        .menu-section h2 {
-            margin-bottom: 30px;
-            color: #333;
-        }
-        .food-container {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        /* Food Card Design */
-        .food-card {
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            width: 250px;
-            padding: 15px;
-            text-align: left;
-        }
-        .food-card img {
-            width: 100%;
-            border-radius: 10px;
-            height: 150px;
-            object-fit: cover;
-        }
-        .food-card h3 {
-            margin: 10px 0;
-            color: #333;
-        }
-        .food-card p {
-            color: #777;
-            font-size: 14px;
-            margin-bottom: 10px;
-        }
-        .price-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 15px;
-        }
-        .price {
-            font-size: 18px;
-            font-weight: bold;
-            color: #e63946;
-        }
-        .add-btn {
-            background-color: #333;
-            color: white;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-        .cart-section, .tracking-section, .admin-section {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 35px 20px;
-        }
-        .cart-section h2, .tracking-section h2, .admin-section h2 {
-            margin-bottom: 18px;
-            color: #333;
-        }
-        .cart-list, .order-list {
-            display: grid;
-            gap: 12px;
-        }
-        .cart-row, .order-card {
-            background: white;
-            border-radius: 8px;
-            padding: 16px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-        }
-        .cart-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-        .quantity-controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .quantity-controls button, .track-form button, .checkout-form button {
-            border: none;
-            border-radius: 5px;
-            padding: 9px 13px;
-            background: #e63946;
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .remove-btn {
-            background: #555 !important;
-        }
-        .cart-total {
-            margin: 18px 0;
-            font-size: 20px;
-            font-weight: bold;
-        }
-        .checkout-form {
-            max-width: 520px;
-            display: grid;
-            gap: 10px;
-        }
-        .checkout-form input, .checkout-form textarea, .track-form input,
-        .order-card select {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            font: inherit;
-        }
-        .checkout-form textarea {
-            min-height: 85px;
-            resize: vertical;
-        }
-        .track-form {
-            display: flex;
-            gap: 10px;
-            max-width: 520px;
-        }
-        .track-form input {
-            flex: 1;
-        }
-        .notice {
-            margin: 12px 0;
-            color: #555;
-        }
-        .success-notice {
-            color: #237a36;
-            font-weight: bold;
-        }
-        .tracking-result {
-            margin-top: 18px;
-            padding: 16px;
-            background: white;
-            border-radius: 8px;
-        }
-        .order-steps {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 12px;
-        }
-        .order-step {
-            padding: 8px 10px;
-            border-radius: 16px;
-            background: #eee;
-            color: #666;
-            font-size: 14px;
-        }
-        .order-step.complete {
-            background: #d8f3dc;
-            color: #237a36;
-        }
-        .order-card h3, .order-card p {
-            margin-bottom: 8px;
-        }
-        .order-card select {
-            max-width: 240px;
-            margin-top: 6px;
-        }
-        .demo-warning {
-            padding: 12px;
-            background: #fff3cd;
-            border-radius: 6px;
-            color: #664d03;
-            margin-bottom: 16px;
-        }
-
-        /* Login and Signup */
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .nav-actions a {
-            margin-left: 0;
-        }
-        .auth-btn {
-            background: white;
-            color: #e63946;
-            border: none;
-            border-radius: 5px;
-            padding: 8px 14px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .auth-modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            background: rgba(0, 0, 0, 0.55);
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .auth-modal.active {
-            display: flex;
-        }
-        .auth-box {
-            background: white;
-            width: min(420px, 100%);
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-            position: relative;
-        }
-        .close-auth {
-            position: absolute;
-            right: 14px;
-            top: 10px;
-            border: none;
-            background: none;
-            font-size: 26px;
-            cursor: pointer;
-            color: #777;
-        }
-        .auth-tabs {
-            display: flex;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #ddd;
-        }
-        .auth-tab {
-            flex: 1;
-            border: none;
-            background: none;
-            padding: 12px;
-            font-size: 16px;
-            font-weight: bold;
-            color: #777;
-            cursor: pointer;
-        }
-        .auth-tab.active {
-            color: #e63946;
-            border-bottom: 3px solid #e63946;
-        }
-        .auth-form {
-            display: none;
-        }
-        .auth-form.active {
-            display: block;
-        }
-        .auth-form input {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 12px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 15px;
-        }
-        .auth-submit {
-            width: 100%;
-            border: none;
-            border-radius: 6px;
-            background: #e63946;
-            color: white;
-            padding: 12px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .auth-message {
-            min-height: 20px;
-            margin-top: 12px;
-            text-align: center;
-            color: #2a7a2a;
-            font-size: 14px;
-        }
-        @media (max-width: 700px) {
-            .navbar {
-                padding: 15px 20px;
-                flex-wrap: wrap;
-                gap: 12px;
-            }
-            .navbar h1 {
-                font-size: 20px;
-            }
-            .nav-actions {
-                width: 100%;
-                justify-content: space-between;
-                flex-wrap: wrap;
-            }
-            .cart-row {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-            .track-form {
-                flex-direction: column;
-            }
-        }
-    </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ff5200">
+    <meta name="description" content="Discover local restaurants and order your favourite meals with SHAUNDIK.">
+    <meta property="og:title" content="SHAUNDIK — Food delivered">
+    <meta property="og:description" content="Discover local restaurants and order your favourite meals with SHAUNDIK.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="/icons/shaundik.svg">
+    <meta name="color-scheme" content="light">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icons/shaundik.svg" type="image/svg+xml">
+    <title>SHAUNDIK — Food delivered</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/store.js" defer></script>
 </head>
 <body>
-
-    <!-- Navbar -->
-    <nav class="navbar">
-        <h1>🍔 FoodExpress</h1>
-        <div class="nav-actions">
-            <a href="#home">Home</a>
-            <a href="#menu">Menu</a>
-            <a href="#cart">Cart (<span id="cartCount">0</span>)</a>
-            <a href="#tracking">Track Order</a>
-            <a href="#admin">Admin</a>
-            <button class="auth-btn" id="openAuth">Login / Signup</button>
+    <header class="site-header" id="top">
+        <a class="brand" href="/" aria-label="SHAUNDIK home">
+            <span class="brand-mark">S</span>
+            <span>SHAUNDIK</span>
+        </a>
+        <div class="delivery-location">
+            <span class="location-icon" aria-hidden="true">⌖</span>
+            <label>
+                <strong>Delivering to</strong>
+                <select id="citySelect" aria-label="Choose delivery city">
+                    <option value="Noida">Noida</option>
+                    <option value="Greater Noida">Greater Noida</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Gurugram">Gurugram</option>
+                </select>
+            </label>
         </div>
-    </nav>
-
-    <!-- Hero Banner -->
-    <header class="hero" id="home">
-        <h1>Bhookh Lagi Hai? Humara Khana Try Karein!</h1>
-        <p>Ghar baithe garam garam khana order karein.</p>
-        <button onclick="document.getElementById('menu').scrollIntoView({behavior: 'smooth'})">Order Now</button>
+        <nav class="header-actions" aria-label="Main navigation">
+            <a href="#restaurants">Restaurants</a>
+            <button class="text-button" id="trackOrderButton" type="button">Track order</button>
+            <button class="text-button" id="installAppButton" type="button" hidden>Install app</button>
+            <button class="cart-button" id="openCartButton" type="button">
+                <span aria-hidden="true">▣</span> Cart <span class="cart-count" id="cartCount">0</span>
+            </button>
+        </nav>
     </header>
 
-    <!-- Menu Section -->
-    <section class="menu-section" id="menu">
-        <h2>Popular Items</h2>
-        
-        <div class="food-container">
-            <!-- Card 1 -->
-            <div class="food-card">
-                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=60" alt="Burger">
-                <h3>Veg Cheese Burger</h3>
-                <p>Crispy patty with lots of cheese.</p>
-                <div class="price-row">
-                    <span class="price">₹99</span>
-                    <button class="add-btn" data-name="Veg Cheese Burger" data-price="99">Add to Cart</button>
-                </div>
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <p class="eyebrow">SHAUNDIK · GOOD FOOD, DELIVERED</p>
+                <h1>Your next<br><span>great meal</span> is here.</h1>
+                <p class="hero-copy">Discover the best local flavours and get your favourites delivered fresh to your door.</p>
+                <label class="search-box">
+                    <span aria-hidden="true">⌕</span>
+                    <input id="restaurantSearch" type="search" placeholder="Search restaurants or dishes" autocomplete="off">
+                    <a href="#food" class="search-submit" aria-label="Browse food">Find food</a>
+                </label>
+                <div class="hero-meta"><span>✦</span> Fresh picks from restaurants near you</div>
             </div>
+            <div class="hero-art">
+                <img
+                    class="hero-food-image"
+                    src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&amp;fit=crop&amp;w=1100&amp;q=85"
+                    alt="Freshly prepared colourful meal"
+                    fetchpriority="high">
+                <div class="delivery-badge"><span aria-hidden="true">⚡</span><strong>Good food, fast</strong><small>Made fresh, brought to you</small></div>
+            </div>
+        </section>
 
-            <!-- Card 2 -->
-            <div class="food-card">
-                <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=60" alt="Pizza">
-                <h3>Margherita Pizza</h3>
-                <p>Classic cheese and tomato pizza.</p>
-                <div class="price-row">
-                    <span class="price">₹249</span>
-                    <button class="add-btn" data-name="Margherita Pizza" data-price="249">Add to Cart</button>
-                </div>
+        <section class="category-section content-width" aria-labelledby="categoryHeading">
+            <div class="section-heading">
+                <div><p class="eyebrow">WHAT ARE YOU CRAVING?</p><h2 id="categoryHeading">Explore by cuisine</h2></div>
             </div>
+            <div class="category-list" id="categoryList" aria-label="Filter by cuisine"></div>
+        </section>
 
-            <!-- Card 3 -->
-            <div class="food-card">
-                <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=60" alt="Pasta">
-                <h3>White Sauce Pasta</h3>
-                <p>Creamy pasta with fresh veggies.</p>
-                <div class="price-row">
-                    <span class="price">₹149</span>
-                    <button class="add-btn" data-name="White Sauce Pasta" data-price="149">Add to Cart</button>
-                </div>
+        <section class="food-section content-width" id="food" aria-labelledby="foodHeading">
+            <div class="section-heading">
+                <div><p class="eyebrow">FRESH FROM LOCAL KITCHENS</p><h2 id="foodHeading">Popular dishes near you</h2></div>
+                <a class="section-link" href="#restaurants">View restaurants <span aria-hidden="true">→</span></a>
             </div>
+            <p class="sample-data-notice">Preview only: sample dishes and restaurants are shown for layout testing.</p>
+            <p class="result-count" id="foodResultCount" aria-live="polite"></p>
+            <div class="food-grid" id="foodGrid" aria-live="polite"></div>
+        </section>
+
+        <section class="restaurant-section content-width" id="restaurants" aria-labelledby="restaurantHeading">
+            <div class="section-heading restaurant-heading">
+                <div><p class="eyebrow">MADE FOR YOUR CRAVINGS</p><h2 id="restaurantHeading">Restaurants near you</h2></div>
+                <label class="sort-control">Sort by
+                    <select id="sortRestaurants" aria-label="Sort restaurants">
+                        <option value="recommended">Recommended</option>
+                        <option value="rating">Top rated</option>
+                        <option value="delivery">Fastest delivery</option>
+                    </select>
+                </label>
+            </div>
+            <p class="result-count" id="resultCount" aria-live="polite"></p>
+            <div class="restaurant-grid" id="restaurantGrid" aria-live="polite"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <a class="brand footer-brand" href="/"><span class="brand-mark">S</span><span>SHAUNDIK</span></a>
+        <p>Good food brings us together.</p>
+        <a href="/partner.html">List your restaurant</a>
+        <a href="/admin.html">Admin</a>
+        <small>Preview build · Sample restaurants</small>
+    </footer>
+
+    <dialog class="app-dialog menu-dialog" id="menuDialog">
+        <div class="dialog-top">
+            <div id="menuRestaurantInfo"></div>
+            <button class="icon-button" data-close="menuDialog" type="button" aria-label="Close restaurant menu">×</button>
         </div>
-    </section>
+        <div class="menu-items" id="menuItems"></div>
+        <button class="primary-button menu-cart-button" id="menuCartButton" type="button">View cart</button>
+    </dialog>
 
-    <section class="cart-section" id="cart">
-        <h2>Your Cart</h2>
-        <div class="cart-list" id="cartItems"></div>
-        <p class="cart-total" id="cartTotal">Total: ₹0</p>
+    <dialog class="app-dialog cart-dialog" id="cartDialog">
+        <div class="dialog-top">
+            <div><p class="eyebrow">YOUR ORDER</p><h2>Your cart</h2></div>
+            <button class="icon-button" data-close="cartDialog" type="button" aria-label="Close cart">×</button>
+        </div>
+        <div id="cartRestaurantName" class="cart-restaurant-name"></div>
+        <div class="cart-lines" id="cartLines"></div>
+        <div class="bill-summary" id="billSummary"></div>
         <form class="checkout-form" id="checkoutForm">
-            <h3>Delivery Details</h3>
-            <input name="customerName" type="text" placeholder="Your name" required>
-            <input name="phone" type="tel" placeholder="Phone number" pattern="[0-9+() -]{7,20}" required>
-            <textarea name="address" placeholder="Delivery address" required></textarea>
-            <button type="submit">Place Order</button>
-        </form>
-        <p class="notice" id="cartMessage" aria-live="polite"></p>
-    </section>
-
-    <section class="tracking-section" id="tracking">
-        <h2>Track Your Order</h2>
-        <form class="track-form" id="trackingForm">
-            <input id="trackingId" type="text" placeholder="Enter your order ID" required>
-            <button type="submit">Track Order</button>
-        </form>
-        <div id="trackingResult" aria-live="polite"></div>
-    </section>
-
-    <section class="admin-section" id="admin">
-        <h2>Admin Orders</h2>
-        <p class="demo-warning">Demo admin panel: orders are stored only in this browser and this panel has no password protection. Do not use for real customer data.</p>
-        <div class="order-list" id="adminOrders"></div>
-    </section>
-
-    <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-        <div class="auth-box">
-            <button class="close-auth" id="closeAuth" aria-label="Close">&times;</button>
-            <div class="auth-tabs">
-                <button class="auth-tab active" data-tab="login">Login</button>
-                <button class="auth-tab" data-tab="signup">Signup</button>
+            <h3>Delivery details</h3>
+            <div class="form-grid">
+                <label>Full name<input name="customerName" maxlength="80" autocomplete="name" required></label>
+                <label>Mobile number<input name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit number" autocomplete="tel" required></label>
             </div>
+            <label>Delivery address<textarea name="address" maxlength="300" rows="3" autocomplete="street-address" required></textarea></label>
+            <div class="payment-choice"><span>Payment method</span><strong>Cash on delivery</strong></div>
+            <button class="primary-button full-button" type="submit">Place order <span id="checkoutTotal"></span></button>
+            <p class="form-message" id="checkoutMessage" aria-live="polite"></p>
+        </form>
+    </dialog>
 
-            <form class="auth-form active" id="loginForm">
-                <input type="email" name="email" placeholder="Email address" required>
-                <input type="password" name="password" placeholder="Password" minlength="6" required>
-                <button class="auth-submit" type="submit">Login</button>
-            </form>
-
-            <form class="auth-form" id="signupForm">
-                <input type="text" name="name" placeholder="Full name" required>
-                <input type="email" name="email" placeholder="Email address" required>
-                <input type="password" name="password" placeholder="Create password" minlength="6" required>
-                <button class="auth-submit" type="submit">Create Account</button>
-            </form>
-            <p class="auth-message" id="authMessage"></p>
+    <dialog class="app-dialog tracking-dialog" id="trackingDialog">
+        <div class="dialog-top">
+            <div><p class="eyebrow">ORDER UPDATES</p><h2>Track your order</h2></div>
+            <button class="icon-button" data-close="trackingDialog" type="button" aria-label="Close order tracking">×</button>
         </div>
-    </div>
+        <form class="tracking-form" id="trackingForm">
+            <label for="trackingOrderId">Order ID</label>
+            <div class="tracking-input-row">
+                <input id="trackingOrderId" placeholder="e.g. CH-1234567890ABCDEF" required>
+                <button class="primary-button" type="submit">Track</button>
+            </div>
+        </form>
+        <div id="trackingDetails" aria-live="polite"></div>
+    </dialog>
 
-    <script>
-        const authModal = document.getElementById("authModal");
-        const openAuth = document.getElementById("openAuth");
-        const closeAuth = document.getElementById("closeAuth");
-        const authTabs = document.querySelectorAll(".auth-tab");
-        const authForms = document.querySelectorAll(".auth-form");
-        const authMessage = document.getElementById("authMessage");
+    <nav class="mobile-app-nav" aria-label="App navigation">
+        <a href="#top" class="mobile-nav-link active"><span aria-hidden="true">⌂</span><small>Home</small></a>
+        <a href="#restaurants" class="mobile-nav-link"><span aria-hidden="true">⌕</span><small>Explore</small></a>
+        <button class="mobile-nav-link" id="mobileTrackOrderButton" type="button"><span aria-hidden="true">◷</span><small>Track</small></button>
+        <button class="mobile-nav-link mobile-cart-link" id="mobileOpenCartButton" type="button">
+            <span aria-hidden="true">▣</span><small>Cart <b id="mobileCartCount">0</b></small>
+        </button>
+    </nav>
 
-        function showAuthTab(tabName) {
-            authTabs.forEach((tab) => {
-                tab.classList.toggle("active", tab.dataset.tab === tabName);
-            });
-            authForms.forEach((form) => {
-                form.classList.toggle("active", form.id === `${tabName}Form`);
-            });
-            authMessage.textContent = "";
-        }
-
-        openAuth.addEventListener("click", () => {
-            authModal.classList.add("active");
-            showAuthTab("login");
-        });
-
-        closeAuth.addEventListener("click", () => {
-            authModal.classList.remove("active");
-        });
-
-        authModal.addEventListener("click", (event) => {
-            if (event.target === authModal) {
-                authModal.classList.remove("active");
-            }
-        });
-
-        authTabs.forEach((tab) => {
-            tab.addEventListener("click", () => showAuthTab(tab.dataset.tab));
-        });
-
-        document.getElementById("loginForm").addEventListener("submit", (event) => {
-            event.preventDefault();
-            authMessage.textContent = "Login successful!";
-        });
-
-        document.getElementById("signupForm").addEventListener("submit", (event) => {
-            event.preventDefault();
-            authMessage.textContent = "Account created successfully!";
-        });
-
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape") {
-                authModal.classList.remove("active");
-            }
-        });
-
-        const cartKey = "foodExpressCart";
-        const ordersKey = "foodExpressOrders";
-        const orderStatuses = ["Received", "Preparing", "Out for delivery", "Delivered"];
-        const cartItems = document.getElementById("cartItems");
-        const cartMessage = document.getElementById("cartMessage");
-        const trackingResult = document.getElementById("trackingResult");
-        const adminOrders = document.getElementById("adminOrders");
-
-        function readStoredList(key) {
-            const storedValue = localStorage.getItem(key);
-            if (!storedValue) return [];
-            const value = JSON.parse(storedValue);
-            if (!Array.isArray(value)) {
-                throw new Error("Saved order data is invalid. Please clear this site's saved data and try again.");
-            }
-            return value;
-        }
-
-        function saveStoredList(key, value) {
-            localStorage.setItem(key, JSON.stringify(value));
-        }
-
-        function escapeHtml(value) {
-            return String(value).replace(/[&<>"']/g, (character) => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;"
-            })[character]);
-        }
-
-        function formatPrice(amount) {
-            return `₹${Number(amount).toLocaleString("en-IN")}`;
-        }
-
-        function renderCart() {
-            const cart = readStoredList(cartKey);
-            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
-            document.getElementById("cartCount").textContent = count;
-            document.getElementById("cartTotal").textContent =
-                `Total: ${formatPrice(cart.reduce((sum, item) => sum + item.price * item.quantity, 0))}`;
-
-            if (cart.length === 0) {
-                cartItems.innerHTML = '<p class="notice">Your cart is empty. Add something from the menu.</p>';
-                return;
-            }
-
-            cartItems.innerHTML = cart.map((item, index) => `
-                <div class="cart-row">
-                    <div><strong>${escapeHtml(item.name)}</strong><br>${formatPrice(item.price)} each</div>
-                    <div class="quantity-controls">
-                        <button type="button" data-cart-action="decrease" data-index="${index}" aria-label="Decrease quantity">−</button>
-                        <span>${item.quantity}</span>
-                        <button type="button" data-cart-action="increase" data-index="${index}" aria-label="Increase quantity">+</button>
-                        <button type="button" class="remove-btn" data-cart-action="remove" data-index="${index}">Remove</button>
-                    </div>
-                </div>
-            `).join("");
-        }
-
-        function renderAdminOrders() {
-            const orders = readStoredList(ordersKey);
-            if (orders.length === 0) {
-                adminOrders.innerHTML = '<p class="notice">No orders yet. New customer orders will appear here.</p>';
-                return;
-            }
-
-            adminOrders.innerHTML = [...orders].reverse().map((order) => `
-                <article class="order-card">
-                    <h3>Order ${escapeHtml(order.id)} — ${formatPrice(order.total)}</h3>
-                    <p><strong>Customer:</strong> ${escapeHtml(order.customerName)} · ${escapeHtml(order.phone)}</p>
-                    <p><strong>Address:</strong> ${escapeHtml(order.address)}</p>
-                    <p><strong>Items:</strong> ${order.items.map((item) =>
-                        `${escapeHtml(item.name)} × ${item.quantity}`).join(", ")}</p>
-                    <label>Order status
-                        <select data-order-id="${escapeHtml(order.id)}">
-                            ${orderStatuses.map((status) =>
-                                `<option value="${status}" ${order.status === status ? "selected" : ""}>${status}</option>`
-                            ).join("")}
-                        </select>
-                    </label>
-                </article>
-            `).join("");
-        }
-
-        function showTracking(order) {
-            const currentStep = orderStatuses.indexOf(order.status);
-            trackingResult.innerHTML = `
-                <div class="tracking-result">
-                    <strong>Order ${escapeHtml(order.id)}</strong>
-                    <p>Status: <strong>${escapeHtml(order.status)}</strong></p>
-                    <div class="order-steps">
-                        ${orderStatuses.map((status, index) =>
-                            `<span class="order-step ${index <= currentStep ? "complete" : ""}">${status}</span>`
-                        ).join("")}
-                    </div>
-                </div>
-            `;
-        }
-
-        document.querySelectorAll(".add-btn").forEach((button) => {
-            button.addEventListener("click", () => {
-                try {
-                    const cart = readStoredList(cartKey);
-                    const existingItem = cart.find((item) => item.name === button.dataset.name);
-                    if (existingItem) {
-                        existingItem.quantity += 1;
-                    } else {
-                        cart.push({
-                            name: button.dataset.name,
-                            price: Number(button.dataset.price),
-                            quantity: 1
-                        });
-                    }
-                    saveStoredList(cartKey, cart);
-                    renderCart();
-                    cartMessage.textContent = `${button.dataset.name} added to cart.`;
-                } catch (error) {
-                    cartMessage.textContent = `Could not update cart: ${error.message}`;
-                }
-            });
-        });
-
-        cartItems.addEventListener("click", (event) => {
-            const button = event.target.closest("[data-cart-action]");
-            if (!button) return;
-            try {
-                const cart = readStoredList(cartKey);
-                const item = cart[Number(button.dataset.index)];
-                if (!item) return;
-                if (button.dataset.cartAction === "remove" || (button.dataset.cartAction === "decrease" && item.quantity <= 1)) {
-                    cart.splice(Number(button.dataset.index), 1);
-                } else if (button.dataset.cartAction === "decrease") {
-                    item.quantity -= 1;
-                } else {
-                    item.quantity += 1;
-                }
-                saveStoredList(cartKey, cart);
-                renderCart();
-                cartMessage.textContent = "";
-            } catch (error) {
-                cartMessage.textContent = `Could not update cart: ${error.message}`;
-            }
-        });
-
-        document.getElementById("checkoutForm").addEventListener("submit", (event) => {
-            event.preventDefault();
-            try {
-                const cart = readStoredList(cartKey);
-                if (cart.length === 0) {
-                    cartMessage.textContent = "Your cart is empty. Add items before placing an order.";
-                    return;
-                }
-                const formData = new FormData(event.currentTarget);
-                const order = {
-                    id: `FE-${Date.now().toString(36).toUpperCase()}`,
-                    customerName: formData.get("customerName").trim(),
-                    phone: formData.get("phone").trim(),
-                    address: formData.get("address").trim(),
-                    items: cart,
-                    total: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
-                    status: orderStatuses[0],
-                    createdAt: new Date().toISOString()
-                };
-                const orders = readStoredList(ordersKey);
-                orders.push(order);
-                saveStoredList(ordersKey, orders);
-                saveStoredList(cartKey, []);
-                renderCart();
-                renderAdminOrders();
-                event.currentTarget.reset();
-                cartMessage.innerHTML = `Order successful! Your order ID is <strong>${escapeHtml(order.id)}</strong>. Track it below.`;
-                cartMessage.classList.add("success-notice");
-                document.getElementById("trackingId").value = order.id;
-                showTracking(order);
-            } catch (error) {
-                cartMessage.textContent = `Order could not be saved: ${error.message}`;
-                cartMessage.classList.remove("success-notice");
-            }
-        });
-
-        document.getElementById("trackingForm").addEventListener("submit", (event) => {
-            event.preventDefault();
-            try {
-                const orderId = document.getElementById("trackingId").value.trim().toUpperCase();
-                const order = readStoredList(ordersKey).find((item) => item.id.toUpperCase() === orderId);
-                if (!order) {
-                    trackingResult.innerHTML = '<p class="notice">Order not found. Check the order ID and try again.</p>';
-                    return;
-                }
-                showTracking(order);
-            } catch (error) {
-                trackingResult.textContent = `Could not load tracking: ${error.message}`;
-            }
-        });
-
-        adminOrders.addEventListener("change", (event) => {
-            const select = event.target.closest("[data-order-id]");
-            if (!select) return;
-            try {
-                const orders = readStoredList(ordersKey);
-                const order = orders.find((item) => item.id === select.dataset.orderId);
-                if (!order || !orderStatuses.includes(select.value)) {
-                    throw new Error("Order or selected status is invalid.");
-                }
-                order.status = select.value;
-                saveStoredList(ordersKey, orders);
-                cartMessage.textContent = `Order ${order.id} updated to ${order.status}.`;
-                const trackingId = document.getElementById("trackingId").value.trim().toUpperCase();
-                if (trackingId === order.id.toUpperCase()) showTracking(order);
-            } catch (error) {
-                cartMessage.textContent = `Could not update order status: ${error.message}`;
-            }
-        });
-
-        try {
-            renderCart();
-            renderAdminOrders();
-        } catch (error) {
-            cartMessage.textContent = `Saved demo data could not be loaded: ${error.message}`;
-        }
-    </script>
-
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

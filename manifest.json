@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Chaudhary Food Delivery",
-  "short_name": "Chaudhary",
-  "description": "Order food from local restaurants with Chaudhary.",
+  "name": "SHAUNDIK Food Delivery",
+  "short_name": "SHAUNDIK",
+  "description": "Order food from local restaurants with SHAUNDIK.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -10,7 +10,7 @@
   "theme_color": "#fc8019",
   "icons": [
     {
-      "src": "/icons/chaudhary.svg",
+      "src": "/icons/shaundik.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

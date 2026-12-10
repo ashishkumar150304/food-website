@@ -13,7 +13,7 @@ const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "127.0.0.1";
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
-const SESSION_COOKIE = "chaudhary_admin";
+const SESSION_COOKIE = "shaundik_admin";
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const PLATFORM_FEE = 5;
 const CITIES = ["Noida", "Greater Noida", "Delhi", "Gurugram"];
@@ -241,9 +241,9 @@ function validateOrder(payload) {
 
 function serveStatic(request, response, pathname) {
     const pages = {
-        "/": "home.html",
-        "/index.html": "home.html",
-        "/home.html": "home.html",
+        "/": "index.html",
+        "/index.html": "index.html",
+        "/home.html": "index.html",
         "/admin.html": "admin.html",
         "/partner.html": "partner.html",
         "/partner.css": "partner.css",
@@ -254,7 +254,7 @@ function serveStatic(request, response, pathname) {
         "/admin.js": "admin.js",
         "/manifest.json": "manifest.json",
         "/service-worker.js": "service-worker.js",
-        "/icons/chaudhary.svg": "icons/chaudhary.svg"
+        "/icons/shaundik.svg": "icons/shaundik.svg"
     };
     const fileName = pages[pathname];
     if (!fileName) return false;
@@ -473,7 +473,7 @@ const server = http.createServer((request, response) => {
 });
 
 server.listen(PORT, HOST, () => {
-    console.log(`Chaudhary preview is running at http://${HOST}:${PORT}`);
+    console.log(`SHAUNDIK preview is running at http://${HOST}:${PORT}`);
     console.log(`Admin username: ${ADMIN_USERNAME}`);
     console.log("Order data is stored in data/orders.json. Keep this file private.");
 });

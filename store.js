@@ -1,7 +1,7 @@
 "use strict";
 
-const CART_STORAGE_KEY = "chaudharyMarketplaceCart";
-const CITY_STORAGE_KEY = "chaudharyDeliveryCity";
+const CART_STORAGE_KEY = "shaundikMarketplaceCart";
+const CITY_STORAGE_KEY = "shaundikDeliveryCity";
 const SUPPORTED_CITIES = ["Noida", "Greater Noida", "Delhi", "Gurugram"];
 const DELIVERY_STATUSES = ["Order received", "Preparing", "Out for delivery", "Delivered"];
 const CATEGORY_ICONS = {
@@ -15,7 +15,7 @@ const state = {
     restaurants: [],
     city: SUPPORTED_CITIES.includes(localStorage.getItem(CITY_STORAGE_KEY))
         ? localStorage.getItem(CITY_STORAGE_KEY)
-        : "Noida",
+        : "Greater Noida",
     selectedCategory: "All",
     search: "",
     sort: "recommended",
@@ -25,6 +25,7 @@ const state = {
 
 const restaurantGrid = document.getElementById("restaurantGrid");
 const categoryList = document.getElementById("categoryList");
+const foodGrid = document.getElementById("foodGrid");
 const menuDialog = document.getElementById("menuDialog");
 const cartDialog = document.getElementById("cartDialog");
 const trackingDialog = document.getElementById("trackingDialog");
@@ -143,6 +144,7 @@ function renderCategories() {
 
 function renderRestaurants() {
     const visibleRestaurants = getVisibleRestaurants();
+    renderFoodCards(visibleRestaurants);
     document.getElementById("resultCount").textContent =
         `${visibleRestaurants.length} restaurant${visibleRestaurants.length === 1 ? "" : "s"} found`;
     if (visibleRestaurants.length === 0) {
@@ -173,6 +175,50 @@ function renderRestaurants() {
     `).join("");
 }
 
+function renderFoodCards(restaurants) {
+    const query = state.search.trim().toLowerCase();
+    const foods = restaurants.flatMap((restaurant) => restaurant.items
+        .filter((item) => !query || `${item.name} ${item.description} ${restaurant.name}`.toLowerCase().includes(query))
+        .map((item) => ({ item, restaurant })));
+    document.getElementById("foodResultCount").textContent =
+        `${foods.length} dish${foods.length === 1 ? "" : "es"} available`;
+    if (foods.length === 0) {
+        foodGrid.innerHTML = '<div class="empty-state">No dishes found. Try another search or cuisine.</div>';
+        return;
+    }
+
+    const foodImages = [
+        "photo-1550547660-d9450f859349",
+        "photo-1585937421612-70a008356fbe",
+        "photo-1579751626657-72bc17010498",
+        "photo-1512621776951-a57141f2eefd",
+        "photo-1579871494447-9811cf80d66c",
+        "photo-1551024506-0bccd828d307"
+    ];
+    foodGrid.innerHTML = foods.map(({ item, restaurant }, index) => {
+        const imageId = foodImages[index % foodImages.length];
+        return `
+            <article class="food-card">
+                <div class="food-card-image">
+                    <img src="https://images.unsplash.com/${imageId}?auto=format&amp;fit=crop&amp;w=700&amp;q=80"
+                        alt="${escapeHtml(item.name)}" loading="lazy">
+                </div>
+                <div class="food-card-info">
+                    <h3>${escapeHtml(item.name)}</h3>
+                    <p>${escapeHtml(item.description)}</p>
+                    <div class="food-card-meta">
+                        <span class="food-card-price">${money(item.price)}</span>
+                        <button class="add-item-button" type="button"
+                            data-food-restaurant="${escapeHtml(restaurant.id)}"
+                            data-food-item="${escapeHtml(item.id)}">Add</button>
+                    </div>
+                    <small class="food-restaurant">${escapeHtml(restaurant.name)}</small>
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
 function renderMenu(restaurant) {
     document.getElementById("menuRestaurantInfo").innerHTML = `
         <p class="eyebrow">${restaurant.cuisines.map(escapeHtml).join(" · ")}</p>
@@ -200,6 +246,7 @@ function renderCart() {
     const restaurant = getRestaurant(state.cart.restaurantId);
     const totalQuantity = lines.reduce((sum, item) => sum + item.quantity, 0);
     document.getElementById("cartCount").textContent = totalQuantity;
+    document.getElementById("mobileCartCount").textContent = totalQuantity;
     document.getElementById("cartRestaurantName").textContent = restaurant ? restaurant.name : "";
     document.getElementById("checkoutTotal").textContent = money(cartTotal());
 
@@ -314,6 +361,13 @@ categoryList.addEventListener("click", (event) => {
     renderRestaurants();
 });
 
+foodGrid.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-food-item]");
+    if (!button) return;
+    state.currentRestaurant = getRestaurant(button.dataset.foodRestaurant);
+    addToCart(button.dataset.foodItem);
+});
+
 restaurantGrid.addEventListener("click", (event) => {
     const card = event.target.closest("[data-restaurant-id]");
     if (card) openRestaurant(card.dataset.restaurantId);
@@ -386,6 +440,11 @@ document.getElementById("openCartButton").addEventListener("click", () => {
     cartDialog.showModal();
 });
 
+document.getElementById("mobileOpenCartButton").addEventListener("click", () => {
+    renderCart();
+    cartDialog.showModal();
+});
+
 document.querySelectorAll("[data-close]").forEach((button) => {
     button.addEventListener("click", () => document.getElementById(button.dataset.close).close());
 });
@@ -436,6 +495,7 @@ document.getElementById("checkoutForm").addEventListener("submit", async (event)
 });
 
 document.getElementById("trackOrderButton").addEventListener("click", () => trackingDialog.showModal());
+document.getElementById("mobileTrackOrderButton").addEventListener("click", () => trackingDialog.showModal());
 
 document.getElementById("trackingForm").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -464,7 +524,7 @@ async function startStore() {
         renderRestaurants();
         renderCart();
     } catch (error) {
-        restaurantGrid.innerHTML = `<div class="empty-state">${escapeHtml(error.message)} Make sure the Chaudhary server is running.</div>`;
+        restaurantGrid.innerHTML = `<div class="empty-state">${escapeHtml(error.message)} Make sure the SHAUNDIK server is running.</div>`;
         document.getElementById("resultCount").textContent = "";
     }
 }

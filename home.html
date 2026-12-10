@@ -4,17 +4,23 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fc8019">
+    <meta name="description" content="Discover local restaurants and explore food delivery options with SHAUNDIK.">
+    <meta property="og:title" content="SHAUNDIK — Food delivered">
+    <meta property="og:description" content="Discover local restaurants and explore food delivery options with SHAUNDIK.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="/icons/shaundik.svg">
+    <meta name="color-scheme" content="light">
     <link rel="manifest" href="/manifest.json">
-    <link rel="icon" href="/icons/chaudhary.svg" type="image/svg+xml">
-    <title>Chaudhary — Food delivered</title>
+    <link rel="icon" href="/icons/shaundik.svg" type="image/svg+xml">
+    <title>SHAUNDIK — Food delivered</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/store.js" defer></script>
 </head>
 <body>
-    <header class="site-header">
-        <a class="brand" href="/" aria-label="Chaudhary home">
-            <span class="brand-mark">C</span>
-            <span>Chaudhary</span>
+    <header class="site-header" id="top">
+s        <a class="brand" href="/" aria-label="SHAUNDIK home">
+            <span class="brand-mark">S</span>
+            <span>SHAUNDIK</span>
         </a>
         <div class="delivery-location">
             <span class="location-icon" aria-hidden="true">⌖</span>
@@ -41,7 +47,7 @@
     <main>
         <section class="hero">
             <div class="hero-content">
-                <p class="eyebrow">CHAUDHARY · GOOD FOOD, DELIVERED</p>
+                <p class="eyebrow">SHAUNDIK · GOOD FOOD, DELIVERED</p>
                 <h1>Your next<br><span>great meal</span> is here.</h1>
                 <p class="hero-copy">Discover local restaurants and order your next favourite meal.</p>
                 <label class="search-box">
@@ -86,7 +92,7 @@
     </main>
 
     <footer class="site-footer">
-        <a class="brand footer-brand" href="/"><span class="brand-mark">C</span><span>Chaudhary</span></a>
+        <a class="brand footer-brand" href="/"><span class="brand-mark">S</span><span>SHAUNDIK</span></a>
         <p>Good food brings us together.</p>
         <a href="/partner.html">List your restaurant</a>
         <a href="/admin.html">Admin</a>
@@ -137,6 +143,15 @@
         </form>
         <div id="trackingDetails" aria-live="polite"></div>
     </dialog>
+
+    <nav class="mobile-app-nav" aria-label="App navigation">
+        <a href="#top" class="mobile-nav-link active"><span aria-hidden="true">⌂</span><small>Home</small></a>
+        <a href="#restaurants" class="mobile-nav-link"><span aria-hidden="true">⌕</span><small>Explore</small></a>
+        <button class="mobile-nav-link" id="mobileTrackOrderButton" type="button"><span aria-hidden="true">◷</span><small>Track</small></button>
+        <button class="mobile-nav-link mobile-cart-link" id="mobileOpenCartButton" type="button">
+            <span aria-hidden="true">▣</span><small>Cart <b id="mobileCartCount">0</b></small>
+        </button>
+    </nav>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

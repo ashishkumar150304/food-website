@@ -1,13 +1,14 @@
 "use strict";
 
-const CACHE_NAME = "chaudhary-shell-v1";
+const CACHE_NAME = "shaundik-shell-v4";
 const APP_SHELL = [
     "/",
+    "/index.html",
     "/home.html",
     "/styles.css",
     "/store.js",
     "/manifest.json",
-    "/icons/chaudhary.svg",
+    "/icons/shaundik.svg",
     "/partner.html",
     "/partner.css",
     "/partner.js"

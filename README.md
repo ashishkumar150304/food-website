@@ -1,6 +1,6 @@
-# Chaudhary marketplace preview
+# SHAUNDIK marketplace preview
 
-This is the first development milestone for the proposed Chaudhary food marketplace. It has city-filtered sample restaurant cards and a restaurant partner application form. Partner applications are stored on the server and can be reviewed from the protected admin page. It does not yet include restaurant self-service/menu management, rider accounts/assignment, a native Android app, or online payments.
+This is the first development milestone for the proposed SHAUNDIK food marketplace. It has city-filtered sample restaurant cards and a restaurant partner application form. Partner applications are stored on the server and can be reviewed from the protected admin page. It does not yet include restaurant self-service/menu management, rider accounts/assignment, a native Android app, or online payments.
 
 The customer storefront includes an install prompt for supported Android browsers. This is a PWA shortcut, not a Play Store Android package.
 
