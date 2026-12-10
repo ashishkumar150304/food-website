@@ -9,9 +9,10 @@
     <meta property="og:description" content="Discover local restaurants and order your favourite meals with SHAUNDIK.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="/icons/shaundik.svg">
-    <meta name="color-scheme" content="light">
+    <meta name="color-scheme" content="light dark">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/icons/shaundik.svg" type="image/svg+xml">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("shaundikTheme") === "dark" ? "dark" : "light"; } catch { document.documentElement.dataset.theme = "light"; }</script>
     <title>SHAUNDIK — Food delivered</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/store.js" defer></script>
@@ -35,8 +36,16 @@
             </label>
         </div>
         <nav class="header-actions" aria-label="Main navigation">
+            <label class="nav-search">
+                <span aria-hidden="true">⌕</span>
+                <input id="navbarSearch" type="search" placeholder="Search food" aria-label="Search food or restaurants" autocomplete="off">
+            </label>
             <a href="#restaurants">Restaurants</a>
-            <button class="text-button" id="trackOrderButton" type="button">Track order</button>
+            <a class="header-link" href="/track-order.html">Track order</a>
+            <a class="header-link account-link" href="/login.html">Log in</a>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+                <span aria-hidden="true">☾</span><span class="theme-label">Dark</span>
+            </button>
             <button class="text-button" id="installAppButton" type="button" hidden>Install app</button>
             <button class="cart-button" id="openCartButton" type="button">
                 <span aria-hidden="true">▣</span> Cart <span class="cart-count" id="cartCount">0</span>
@@ -103,6 +112,9 @@
     <footer class="site-footer">
         <a class="brand footer-brand" href="/"><span class="brand-mark">S</span><span>SHAUNDIK</span></a>
         <p>Good food brings us together.</p>
+        <a href="/track-order.html">Track your order</a>
+        <a href="/login.html">Log in</a>
+        <a href="/signup.html">Create account</a>
         <a href="/partner.html">List your restaurant</a>
         <a href="/admin.html">Admin</a>
         <small>Preview build · Sample restaurants</small>

@@ -2,6 +2,7 @@
 
 const CART_STORAGE_KEY = "shaundikMarketplaceCart";
 const CITY_STORAGE_KEY = "shaundikDeliveryCity";
+const THEME_STORAGE_KEY = "shaundikTheme";
 const SUPPORTED_CITIES = ["Noida", "Greater Noida", "Delhi", "Gurugram"];
 const DELIVERY_STATUSES = ["Order received", "Preparing", "Out for delivery", "Delivered"];
 const CATEGORY_ICONS = {
@@ -33,6 +34,22 @@ const checkoutMessage = document.getElementById("checkoutMessage");
 let toastTimeout;
 let trackedOrderId = "";
 let trackingRefreshTimer;
+
+function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    const darkMode = theme === "dark";
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.setAttribute("aria-pressed", String(darkMode));
+    themeToggle.setAttribute("aria-label", `Switch to ${darkMode ? "light" : "dark"} mode`);
+    themeToggle.querySelector("[aria-hidden='true']").textContent = darkMode ? "☀" : "☾";
+    themeToggle.querySelector(".theme-label").textContent = darkMode ? "Light" : "Dark";
+}
+
+setTheme(localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light");
+document.getElementById("themeToggle").addEventListener("click", () => {
+    setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});
 
 function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, (character) => ({
@@ -381,10 +398,18 @@ restaurantGrid.addEventListener("keydown", (event) => {
     openRestaurant(card.dataset.restaurantId);
 });
 
-document.getElementById("restaurantSearch").addEventListener("input", (event) => {
-    state.search = event.target.value;
+const restaurantSearch = document.getElementById("restaurantSearch");
+const navbarSearch = document.getElementById("navbarSearch");
+
+function updateSearch(query) {
+    state.search = query;
+    restaurantSearch.value = query;
+    navbarSearch.value = query;
     renderRestaurants();
-});
+}
+
+restaurantSearch.addEventListener("input", (event) => updateSearch(event.target.value));
+navbarSearch.addEventListener("input", (event) => updateSearch(event.target.value));
 
 document.getElementById("sortRestaurants").addEventListener("change", (event) => {
     state.sort = event.target.value;
@@ -494,7 +519,6 @@ document.getElementById("checkoutForm").addEventListener("submit", async (event)
     }
 });
 
-document.getElementById("trackOrderButton").addEventListener("click", () => trackingDialog.showModal());
 document.getElementById("mobileTrackOrderButton").addEventListener("click", () => trackingDialog.showModal());
 
 document.getElementById("trackingForm").addEventListener("submit", async (event) => {

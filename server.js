@@ -1,36 +1,68 @@
 "use strict";
 
+require("dotenv").config();
+
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const { randomBytes, createHash, timingSafeEqual } = require("node:crypto");
+const bcrypt = require("bcryptjs");
+const session = require("express-session");
+const { MongoStore } = require("connect-mongo");
+const connectDatabase = require("./db");
+const Order = require("./models/Order");
+const User = require("./models/User");
 
 const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, "data");
-const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
 const APPLICATIONS_FILE = path.join(DATA_DIR, "partner-applications.json");
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
+const SESSION_SECRET = process.env.SESSION_SECRET || "";
 const SESSION_COOKIE = "shaundik_admin";
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+const USER_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const PLATFORM_FEE = 5;
 const CITIES = ["Noida", "Greater Noida", "Delhi", "Gurugram"];
 const ORDER_STATUSES = ["Order received", "Preparing", "Out for delivery", "Delivered", "Cancelled"];
 const sessions = new Map();
 const loginAttempts = new Map();
+const userLoginAttempts = new Map();
 const applicationAttempts = new Map();
 
 if (ADMIN_PASSWORD.length < 12) {
     console.error("Set ADMIN_PASSWORD to a value with at least 12 characters before starting the server.");
     process.exit(1);
 }
+if (SESSION_SECRET.length < 64) {
+    console.error("Set SESSION_SECRET to a random value with at least 64 characters before starting the server.");
+    process.exit(1);
+}
+
+const userSessionMiddleware = session({
+    name: "shaundik.sid",
+    secret: SESSION_SECRET,
+    store: MongoStore.create({
+        mongoUrl: process.env.MONGODB_URI,
+        collectionName: "user_sessions",
+        ttl: Math.floor(USER_SESSION_TTL_MS / 1000)
+    }),
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    cookie: {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        maxAge: USER_SESSION_TTL_MS
+    }
+});
 
 const restaurants = JSON.parse(fs.readFileSync(path.join(ROOT, "restaurants.json"), "utf8"));
 const restaurantById = new Map(restaurants.map((restaurant) => [restaurant.id, restaurant]));
 fs.mkdirSync(DATA_DIR, { recursive: true });
-if (!fs.existsSync(ORDERS_FILE)) fs.writeFileSync(ORDERS_FILE, "[]\n", "utf8");
 if (!fs.existsSync(APPLICATIONS_FILE)) fs.writeFileSync(APPLICATIONS_FILE, "[]\n", "utf8");
 
 function sendJson(response, statusCode, value, headers = {}) {
@@ -69,18 +101,6 @@ function readJsonBody(request) {
         });
         request.on("error", reject);
     });
-}
-
-function readOrders() {
-    const orders = JSON.parse(fs.readFileSync(ORDERS_FILE, "utf8"));
-    if (!Array.isArray(orders)) throw new Error("Order data file must contain a JSON array.");
-    return orders;
-}
-
-function writeOrders(orders) {
-    const temporaryFile = `${ORDERS_FILE}.tmp`;
-    fs.writeFileSync(temporaryFile, `${JSON.stringify(orders, null, 2)}\n`, "utf8");
-    fs.renameSync(temporaryFile, ORDERS_FILE);
 }
 
 function readPartnerApplications() {
@@ -135,17 +155,65 @@ function validatePartnerApplication(payload) {
 }
 
 function getPublicOrder(order) {
+    const document = typeof order.toObject === "function" ? order.toObject() : order;
     return {
-        id: order.id,
-        restaurantName: order.restaurantName,
-        items: order.items,
-        subtotal: order.subtotal,
-        deliveryFee: order.deliveryFee,
-        platformFee: order.platformFee,
-        total: order.total,
-        status: order.status,
-        createdAt: order.createdAt
+        id: document.orderId,
+        restaurantName: document.restaurantName,
+        items: document.items,
+        subtotal: document.subtotal,
+        deliveryFee: document.deliveryFee,
+        platformFee: document.platformFee,
+        total: document.totalAmount,
+        status: document.status,
+        createdAt: document.timestamp
     };
+}
+
+function getAdminOrder(order) {
+    const document = typeof order.toObject === "function" ? order.toObject() : order;
+    return {
+        id: document.orderId,
+        customerName: document.customerName,
+        phone: document.phone,
+        address: document.address,
+        restaurantId: document.restaurantId,
+        restaurantName: document.restaurantName,
+        items: document.items,
+        subtotal: document.subtotal,
+        deliveryFee: document.deliveryFee,
+        platformFee: document.platformFee,
+        total: document.totalAmount,
+        paymentMethod: document.paymentMethod,
+        status: document.status,
+        createdAt: document.timestamp,
+        updatedAt: document.updatedAt
+    };
+}
+
+function saveUserSession(request, user) {
+    return new Promise((resolve, reject) => {
+        request.session.regenerate((regenerateError) => {
+            if (regenerateError) {
+                reject(regenerateError);
+                return;
+            }
+            request.session.userId = user.id;
+            request.session.userName = user.name;
+            request.session.save((saveError) => {
+                if (saveError) reject(saveError);
+                else resolve();
+            });
+        });
+    });
+}
+
+function destroyUserSession(request) {
+    return new Promise((resolve, reject) => {
+        request.session.destroy((error) => {
+            if (error) reject(error);
+            else resolve();
+        });
+    });
 }
 
 function secretMatches(provided, expected) {
@@ -233,7 +301,7 @@ function validateOrder(payload) {
             platformFee: PLATFORM_FEE,
             total: subtotal + deliveryFee + PLATFORM_FEE,
             paymentMethod: "cash_on_delivery",
-            status: ORDER_STATUSES[0],
+            status: "Preparing",
             createdAt: new Date().toISOString()
         }
     };
@@ -245,6 +313,9 @@ function serveStatic(request, response, pathname) {
         "/index.html": "index.html",
         "/home.html": "index.html",
         "/admin.html": "admin.html",
+        "/login.html": "login.html",
+        "/signup.html": "signup.html",
+        "/track-order.html": "track-order.html",
         "/partner.html": "partner.html",
         "/partner.css": "partner.css",
         "/partner.js": "partner.js",
@@ -252,6 +323,8 @@ function serveStatic(request, response, pathname) {
         "/styles.css": "styles.css",
         "/store.js": "store.js",
         "/admin.js": "admin.js",
+        "/auth.js": "auth.js",
+        "/track-order.js": "track-order.js",
         "/manifest.json": "manifest.json",
         "/service-worker.js": "service-worker.js",
         "/icons/shaundik.svg": "icons/shaundik.svg"
@@ -303,6 +376,103 @@ async function handleRequest(request, response) {
         return;
     }
 
+    if (request.method === "POST" && pathname === "/api/auth/signup") {
+        const payload = await readJsonBody(request);
+        if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+            sendError(response, 400, "Sign-up details are invalid.");
+            return;
+        }
+
+        const name = typeof payload.name === "string" ? payload.name.trim() : "";
+        const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+        const password = typeof payload.password === "string" ? payload.password : "";
+        if (name.length < 2 || name.length > 100) {
+            sendError(response, 400, "Name must be between 2 and 100 characters.");
+            return;
+        }
+        if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            sendError(response, 400, "Enter a valid email address.");
+            return;
+        }
+        if (password.length < 8 || password.length > 128) {
+            sendError(response, 400, "Password must be between 8 and 128 characters.");
+            return;
+        }
+
+        let user;
+        try {
+            user = await User.create({ name, email, password });
+        } catch (error) {
+            if (error.code === 11000) {
+                sendError(response, 409, "An account with this email already exists.");
+                return;
+            }
+            throw error;
+        }
+        await saveUserSession(request, user);
+        sendJson(response, 201, { user: { id: user.id, name: user.name, email: user.email } });
+        return;
+    }
+
+    if (request.method === "POST" && pathname === "/api/auth/login") {
+        const address = request.socket.remoteAddress || "unknown";
+        const attempts = userLoginAttempts.get(address) || { count: 0, resetAt: Date.now() + 15 * 60 * 1000 };
+        if (attempts.resetAt <= Date.now()) {
+            attempts.count = 0;
+            attempts.resetAt = Date.now() + 15 * 60 * 1000;
+        }
+        if (attempts.count >= 8) {
+            userLoginAttempts.set(address, attempts);
+            sendError(response, 429, "Too many sign-in attempts. Try again in 15 minutes.");
+            return;
+        }
+
+        const payload = await readJsonBody(request);
+        if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+            sendError(response, 400, "Sign-in details are invalid.");
+            return;
+        }
+        const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+        const password = typeof payload.password === "string" ? payload.password : "";
+        const user = email ? await User.findOne({ email }).select("+password") : null;
+        const passwordMatches = user ? await bcrypt.compare(password, user.password) : false;
+        if (!passwordMatches) {
+            attempts.count += 1;
+            userLoginAttempts.set(address, attempts);
+            sendError(response, 401, "Email or password is incorrect.");
+            return;
+        }
+
+        userLoginAttempts.delete(address);
+        await saveUserSession(request, user);
+        sendJson(response, 200, { user: { id: user.id, name: user.name, email: user.email } });
+        return;
+    }
+
+    if (request.method === "GET" && pathname === "/api/auth/me") {
+        if (!request.session.userId) {
+            sendJson(response, 200, { user: null });
+            return;
+        }
+        const user = await User.findById(request.session.userId).select("name email").lean();
+        if (!user) {
+            await destroyUserSession(request);
+            sendJson(response, 200, { user: null });
+            return;
+        }
+        sendJson(response, 200, { user: { id: String(user._id), name: user.name, email: user.email } });
+        return;
+    }
+
+    if (request.method === "POST" && pathname === "/api/auth/logout") {
+        await destroyUserSession(request);
+        const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+        sendJson(response, 200, { ok: true }, {
+            "Set-Cookie": `shaundik.sid=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`
+        });
+        return;
+    }
+
     if (request.method === "POST" && pathname === "/api/partner-applications") {
         const address = request.socket.remoteAddress || "unknown";
         const attempts = applicationAttempts.get(address) || { count: 0, resetAt: Date.now() + 15 * 60 * 1000 };
@@ -345,16 +515,30 @@ async function handleRequest(request, response) {
             sendError(response, 400, result.error);
             return;
         }
-        const orders = readOrders();
-        orders.push(result.order);
-        writeOrders(orders);
-        sendJson(response, 201, getPublicOrder(result.order));
+        const order = await Order.create({
+            orderId: result.order.id,
+            items: result.order.items,
+            totalAmount: result.order.total,
+            status: result.order.status,
+            customerName: result.order.customerName,
+            phone: result.order.phone,
+            address: result.order.address,
+            timestamp: result.order.createdAt,
+            restaurantId: result.order.restaurantId,
+            restaurantName: result.order.restaurantName,
+            subtotal: result.order.subtotal,
+            deliveryFee: result.order.deliveryFee,
+            platformFee: result.order.platformFee,
+            paymentMethod: result.order.paymentMethod,
+            customerUserId: request.session.userId || undefined
+        });
+        sendJson(response, 201, getPublicOrder(order));
         return;
     }
 
     const publicOrderMatch = pathname.match(/^\/api\/orders\/(CH-[A-F0-9]{16})$/i);
     if (request.method === "GET" && publicOrderMatch) {
-        const order = readOrders().find((item) => item.id.toUpperCase() === publicOrderMatch[1].toUpperCase());
+        const order = await Order.findOne({ orderId: publicOrderMatch[1].toUpperCase() });
         if (!order) {
             sendError(response, 404, "Order not found. Check the order ID and try again.");
             return;
@@ -410,7 +594,8 @@ async function handleRequest(request, response) {
     }
 
     if (request.method === "GET" && pathname === "/api/admin/orders") {
-        sendJson(response, 200, readOrders().slice().reverse());
+        const orders = await Order.find().sort({ timestamp: -1 }).lean();
+        sendJson(response, 200, orders.map(getAdminOrder));
         return;
     }
 
@@ -447,15 +632,15 @@ async function handleRequest(request, response) {
             sendError(response, 400, "Choose a valid order status.");
             return;
         }
-        const orders = readOrders();
-        const order = orders.find((item) => item.id.toUpperCase() === statusMatch[1].toUpperCase());
+        const order = await Order.findOneAndUpdate(
+            { orderId: statusMatch[1].toUpperCase() },
+            { status: payload.status },
+            { new: true, runValidators: true }
+        );
         if (!order) {
             sendError(response, 404, "Order not found.");
             return;
         }
-        order.status = payload.status;
-        order.updatedAt = new Date().toISOString();
-        writeOrders(orders);
         sendJson(response, 200, getPublicOrder(order));
         return;
     }
@@ -464,16 +649,29 @@ async function handleRequest(request, response) {
 }
 
 const server = http.createServer((request, response) => {
-    handleRequest(request, response).catch((error) => {
-        if (response.headersSent || response.destroyed) return;
-        const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
-        if (statusCode === 500) console.error("Request failed:", error);
-        sendError(response, statusCode, statusCode === 500 ? "The server could not complete this request." : error.message);
+    userSessionMiddleware(request, response, (sessionError) => {
+        if (sessionError) {
+            console.error("Could not load the user session:", sessionError);
+            if (!response.headersSent) sendError(response, 500, "Could not load the user session.");
+            return;
+        }
+        handleRequest(request, response).catch((error) => {
+            if (response.headersSent || response.destroyed) return;
+            const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
+            if (statusCode === 500) console.error("Request failed:", error);
+            sendError(response, statusCode, statusCode === 500 ? "The server could not complete this request." : error.message);
+        });
     });
 });
 
-server.listen(PORT, HOST, () => {
-    console.log(`SHAUNDIK preview is running at http://${HOST}:${PORT}`);
-    console.log(`Admin username: ${ADMIN_USERNAME}`);
-    console.log("Order data is stored in data/orders.json. Keep this file private.");
-});
+connectDatabase()
+    .then(() => {
+        server.listen(PORT, HOST, () => {
+            console.log(`SHAUNDIK preview is running at http://${HOST}:${PORT}`);
+            console.log(`Admin username: ${ADMIN_USERNAME}`);
+        });
+    })
+    .catch((error) => {
+        console.error("Could not start the server because MongoDB connection failed:", error.message);
+        process.exitCode = 1;
+    });

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ff5200">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" href="/icons/shaundik.svg" type="image/svg+xml">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("shaundikTheme") === "dark" ? "dark" : "light"; } catch { document.documentElement.dataset.theme = "light"; }</script>
+    <title>Track your order — SHAUNDIK</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/track-order.js" defer></script>
+</head>
+<body class="tracking-page">
+    <header class="site-header auth-header">
+        <a class="brand" href="/" aria-label="SHAUNDIK home"><span class="brand-mark">S</span><span>SHAUNDIK</span></a>
+        <a class="back-to-store" href="/">← Back to food</a>
+    </header>
+    <main class="tracking-main">
+        <section class="tracking-card">
+            <p class="eyebrow">ORDER UPDATES</p>
+            <h1>Track your order</h1>
+            <p class="tracking-intro">Enter the order ID from your confirmation to see its latest status.</p>
+            <form class="tracking-page-form" id="orderTrackingForm">
+                <label for="orderId">Order ID</label>
+                <div class="tracking-page-input-row">
+                    <input id="orderId" name="orderId" placeholder="CH-0123456789ABCDEF"
+                        pattern="CH-[A-Fa-f0-9]{16}" maxlength="19" autocapitalize="characters" required>
+                    <button class="primary-button" type="submit">Track order</button>
+                </div>
+            </form>
+            <p class="tracking-page-message" id="trackingMessage" role="status" aria-live="polite"></p>
+            <section class="tracking-page-result" id="trackingResult" aria-live="polite" hidden>
+                <div class="tracking-page-result-heading">
+                    <div><p class="eyebrow">YOUR ORDER</p><h2 id="trackedRestaurant"></h2></div>
+                    <button class="secondary-button" id="refreshTrackedOrder" type="button">Refresh</button>
+                </div>
+                <p class="tracked-order-id" id="trackedOrderId"></p>
+                <p class="tracked-status" id="trackedStatus"></p>
+                <p class="tracked-time" id="trackedTime"></p>
+                <div class="tracking-progress" id="trackingProgress"></div>
+                <div class="tracking-order-lines" id="trackedItems"></div>
+                <div class="tracking-total"><span>Total</span><strong id="trackedTotal"></strong></div>
+            </section>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,14 +1,19 @@
 "use strict";
 
-const CACHE_NAME = "shaundik-shell-v4";
+const CACHE_NAME = "shaundik-shell-v5";
 const APP_SHELL = [
     "/",
     "/index.html",
     "/home.html",
     "/styles.css",
     "/store.js",
+    "/auth.js",
+    "/track-order.js",
     "/manifest.json",
     "/icons/shaundik.svg",
+    "/login.html",
+    "/signup.html",
+    "/track-order.html",
     "/partner.html",
     "/partner.css",
     "/partner.js"

@@ -8,18 +8,19 @@ The restaurant data is fictional sample data for layout testing. It is not sourc
 
 ## Run on Windows
 
-1. Install Node.js 18 or newer.
-2. Open PowerShell in this project folder and set an admin username and a unique password:
+1. Install Node.js 20.19 or newer and have a MongoDB database available.
+2. Set `MONGODB_URI`, `ADMIN_USERNAME`, and a unique `ADMIN_PASSWORD` in the ignored root `.env` file:
 
-   ```powershell
-   $env:ADMIN_USERNAME = "admin"
-   $env:ADMIN_PASSWORD = "choose-a-unique-password-with-12-or-more-characters"
-   npm start
+   ```text
+   MONGODB_URI=your-mongodb-connection-string
+   ADMIN_USERNAME=admin
+   ADMIN_PASSWORD=choose-a-unique-password-with-12-or-more-characters
    ```
 
-3. Open `http://localhost:3000` for the customer preview.
-4. Open `http://localhost:3000/partner.html` to submit a restaurant application.
-5. Open `http://localhost:3000/admin.html` to review applications.
+3. Run `npm start` in PowerShell.
+4. Open `http://localhost:3000` for the customer preview.
+5. Open `http://localhost:3000/partner.html` to submit a restaurant application.
+6. Open `http://localhost:3000/admin.html` to review applications.
 
 For local-only checkout testing with fictional sample restaurants, set `$env:ALLOW_SAMPLE_ORDERS = "true"` before starting the server. This must not be enabled for a public launch.
 

@@ -79,6 +79,34 @@ img { max-width: 100%; }
 }
 .header-actions { display: flex; align-items: center; gap: clamp(15px, 2.7vw, 34px); margin-left: auto; font-size: 13px; font-weight: 500; }
 .header-actions a:hover, .text-button:hover, .section-link:hover { color: var(--orange); }
+.header-link { white-space: nowrap; }
+.nav-search {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: clamp(135px, 17vw, 205px);
+    padding: 8px 10px;
+    border: 1px solid #ececec;
+    border-radius: 9px;
+    background: #fafafa;
+    color: #777;
+}
+.nav-search > span { flex: none; font-size: 18px; line-height: 1; }
+.nav-search input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 10px; }
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid #ececec;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.theme-toggle > span:first-child { color: var(--orange); font-size: 16px; }
 .text-button { padding: 8px 0; border: 0; background: none; color: var(--ink); font-size: inherit; font-weight: inherit; }
 .cart-button {
     display: flex;
@@ -252,6 +280,52 @@ img { max-width: 100%; }
 .toast.visible { opacity: 1; transform: translateY(0); }
 .mobile-app-nav { display: none; }
 
+.auth-page, .tracking-page { min-height: 100vh; background: var(--soft-orange); }
+.auth-header { justify-content: space-between; }
+.auth-main, .tracking-main { width: min(520px, 92%); margin: 0 auto; padding: 48px 0 70px; }
+.auth-card, .tracking-card {
+    padding: clamp(23px, 5vw, 38px);
+    border: 1px solid #f0e8df;
+    border-radius: 17px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+.auth-card h1, .tracking-card h1 { margin: 0 0 9px; font-size: clamp(25px, 5vw, 34px); font-weight: 700; line-height: 1.2; letter-spacing: -1px; }
+.auth-intro, .tracking-intro { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.auth-form { display: grid; gap: 14px; margin-top: 21px; }
+.auth-form label, .tracking-page-form label { display: grid; gap: 6px; color: var(--muted); font-size: 10px; font-weight: 600; }
+.auth-form input, .tracking-page-input-row input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dedede;
+    border-radius: 7px;
+    outline-color: var(--orange);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 11px;
+}
+.auth-message, .tracking-page-message { min-height: 16px; margin: 0; color: #bd3030; font-size: 10px; }
+.auth-message.success { color: var(--green); }
+.auth-switch { margin: 18px 0 0; color: var(--muted); font-size: 10px; text-align: center; }
+.auth-switch a { color: var(--orange-dark); font-weight: 700; }
+.tracking-main { width: min(650px, 92%); }
+.tracking-card h1 { margin-bottom: 8px; }
+.tracking-page-form { display: grid; gap: 7px; margin-top: 21px; }
+.tracking-page-input-row { display: flex; gap: 8px; }
+.tracking-page-input-row input { flex: 1; min-width: 0; }
+.tracking-page-input-row .primary-button { flex: none; }
+.tracking-page-message:not(:empty) { margin-top: 10px; }
+.tracking-page-result { margin-top: 19px; padding: 17px; border: 1px solid var(--line); border-radius: 11px; background: var(--page); }
+.tracking-page-result-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.tracking-page-result-heading h2 { margin: 0; font-size: 16px; }
+.tracked-order-id, .tracked-time { margin: 6px 0 0; color: var(--muted); font-size: 10px; }
+.tracked-status { margin: 13px 0 0; color: var(--orange-dark); font-size: 12px; font-weight: 700; }
+.tracking-page-result .tracking-progress { margin: 17px 0; }
+.tracking-step.cancelled { grid-column: 1 / -1; border-color: #bd3030; color: #bd3030; font-weight: 700; }
+.tracking-page-result .tracking-order-lines { padding-top: 11px; border-top: 1px solid var(--line); }
+.tracking-page-result .tracking-total { margin-top: 12px; }
+.secondary-button { padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font-size: 9px; font-weight: 600; }
+
 .partner-page { min-height: 100vh; background: var(--soft-orange); }
 .partner-page .site-header { justify-content: space-between; }
 .back-to-store { color: var(--orange-dark); font-size: 12px; font-weight: 600; }
@@ -267,8 +341,10 @@ img { max-width: 100%; }
 .partner-form .sample-data-notice { margin: 0; line-height: 1.5; }
 
 @media (max-width: 900px) {
-    .site-header { gap: 17px; padding-right: 4%; padding-left: 4%; }
-    .header-actions { gap: 16px; }
+    .site-header { gap: 12px; padding-right: 4%; padding-left: 4%; flex-wrap: wrap; }
+    .delivery-location { margin-left: auto; }
+    .header-actions { order: 3; width: 100%; justify-content: space-between; gap: 12px; margin-left: 0; }
+    .nav-search { flex: 1; width: auto; }
     .hero { gap: 25px; padding-right: 6%; padding-left: 6%; }
     .food-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .restaurant-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -277,11 +353,15 @@ img { max-width: 100%; }
 @media (max-width: 650px) {
     html { scroll-padding-top: 112px; }
     body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
-    .site-header { min-height: 66px; gap: 10px; padding: 9px 5%; flex-wrap: wrap; }
+    .site-header { min-height: 66px; gap: 9px; padding: 9px 5%; flex-wrap: wrap; }
     .brand { gap: 7px; font-size: 17px; }
     .brand-mark { width: 32px; height: 32px; border-radius: 10px 10px 10px 3px; font-size: 20px; }
-    .header-actions { gap: 10px; margin-left: auto; font-size: 11px; }
-    .header-actions > a:first-child, .header-actions .text-button { display: none; }
+    .header-actions { order: 3; width: 100%; gap: 9px; margin: 0; font-size: 11px; }
+    .header-actions > a[href="#restaurants"], .header-actions .header-link, .header-actions .text-button { display: none; }
+    .nav-search { flex: 1; width: auto; min-width: 0; padding: 7px 9px; }
+    .nav-search input { font-size: 10px; }
+    .theme-toggle { flex: none; padding: 6px 8px; }
+    .theme-label { display: none; }
     .cart-button { gap: 5px; padding: 7px 9px; font-size: 10px; }
     .delivery-location { order: 3; min-width: 0; margin-bottom: 1px; padding: 6px 9px; }
     .delivery-location select { max-width: 150px; font-size: 11px; }
@@ -327,6 +407,9 @@ img { max-width: 100%; }
     .site-footer > a:nth-last-of-type(2) { margin-left: 0; }
     .app-dialog { align-self: end; margin: 0 auto calc(72px + env(safe-area-inset-bottom)); padding: 18px; border-radius: 18px; }
     .form-grid, .partner-form-grid { grid-template-columns: 1fr; }
+    .auth-main, .tracking-main { padding-top: 27px; }
+    .tracking-page-input-row { flex-direction: column; }
+    .tracking-page-input-row .primary-button { width: 100%; }
     .cart-line { grid-template-columns: 1fr auto; }
     .cart-line-price { grid-column: 1 / -1; }
     .mobile-app-nav {
@@ -349,4 +432,60 @@ img { max-width: 100%; }
     .mobile-nav-link.active, .mobile-cart-link { color: var(--orange-dark); }
     .mobile-nav-link b { display: inline-grid; min-width: 14px; height: 14px; place-items: center; padding: 0 4px; border-radius: 12px; background: var(--orange); color: #fff; font-size: 8px; }
     .partner-main { padding-top: 27px; }
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #f2f2f4;
+    --muted: #b1b1b6;
+    --line: #3a3a3e;
+    --surface: #242427;
+    --page: #171719;
+    --soft-orange: #2a201b;
+    --shadow: 0 12px 32px rgba(0, 0, 0, .28);
+}
+html[data-theme="dark"] body { background: var(--page); color: var(--ink); }
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .delivery-location,
+html[data-theme="dark"] .cart-button,
+html[data-theme="dark"] .theme-toggle,
+html[data-theme="dark"] .category-chip,
+html[data-theme="dark"] .food-card,
+html[data-theme="dark"] .restaurant-card,
+html[data-theme="dark"] .app-dialog,
+html[data-theme="dark"] .partner-card { border-color: var(--line); background: var(--surface); color: var(--ink); }
+html[data-theme="dark"] .nav-search { border-color: var(--line); background: #1d1d20; }
+html[data-theme="dark"] .nav-search input { color: var(--ink); }
+html[data-theme="dark"] .delivery-location select,
+html[data-theme="dark"] .sort-control select,
+html[data-theme="dark"] .checkout-form input,
+html[data-theme="dark"] .checkout-form textarea,
+html[data-theme="dark"] .tracking-form input,
+html[data-theme="dark"] .partner-form input,
+html[data-theme="dark"] .partner-form select,
+html[data-theme="dark"] .auth-form input,
+html[data-theme="dark"] .tracking-page-input-row input { border-color: var(--line); background: #1d1d20; color: var(--ink); }
+html[data-theme="dark"] .hero { background: linear-gradient(115deg, #251d19, #302016); }
+html[data-theme="dark"] .hero-art::before { background: #53301f; }
+html[data-theme="dark"] .hero-food-image { border-color: #302b28; }
+html[data-theme="dark"] .delivery-badge,
+html[data-theme="dark"] .search-box { border-color: var(--line); background: var(--surface); color: var(--ink); }
+html[data-theme="dark"] .search-box input { color: var(--ink); }
+html[data-theme="dark"] .category-chip:hover,
+html[data-theme="dark"] .category-chip.active { border-color: #814321; background: #382419; color: #ff9a6d; }
+html[data-theme="dark"] .food-card-image,
+html[data-theme="dark"] .restaurant-image { background: #303034; }
+html[data-theme="dark"] .sample-data-notice { border-color: #5a4822; background: #322c1d; color: #e6d39a; }
+html[data-theme="dark"] .add-item-button { border-color: #69402c; background: #35251d; color: #ff9a6d; }
+html[data-theme="dark"] .tracking-details,
+html[data-theme="dark"] .tracking-page-result { border-color: var(--line); background: #1d1d20; }
+html[data-theme="dark"] .payment-choice,
+html[data-theme="dark"] .quantity-picker,
+html[data-theme="dark"] .tracking-page-result .tracking-order-lines { border-color: var(--line); }
+html[data-theme="dark"] .icon-button,
+html[data-theme="dark"] .secondary-button { border-color: var(--line); background: #303034; color: var(--ink); }
+html[data-theme="dark"] .mobile-app-nav { border-color: var(--line); background: rgba(36,36,39,.96); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
