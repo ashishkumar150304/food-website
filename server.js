@@ -20,7 +20,10 @@ const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
-const SESSION_SECRET = process.env.SESSION_SECRET || "";
+const configuredSessionSecret = process.env.SESSION_SECRET;
+const SESSION_SECRET = configuredSessionSecret && configuredSessionSecret.length >= 64
+    ? configuredSessionSecret
+    : randomBytes(64).toString("hex");
 const SESSION_COOKIE = "shaundik_admin";
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const USER_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -36,9 +39,8 @@ if (ADMIN_PASSWORD.length < 12) {
     console.error("Set ADMIN_PASSWORD to a value with at least 12 characters before starting the server.");
     process.exit(1);
 }
-if (SESSION_SECRET.length < 64) {
-    console.error("Set SESSION_SECRET to a random value with at least 64 characters before starting the server.");
-    process.exit(1);
+if (SESSION_SECRET !== configuredSessionSecret) {
+    console.warn("SESSION_SECRET is missing or shorter than 64 characters; using a temporary random secret. Set a persistent secret in production to keep sessions valid across restarts.");
 }
 
 const userSessionMiddleware = session({
