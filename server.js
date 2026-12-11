@@ -11,6 +11,7 @@ const session = require("express-session");
 const { MongoStore } = require("connect-mongo");
 const connectDatabase = require("./db");
 const Order = require("./models/Order");
+const Restaurant = require("./models/Restaurant");
 const User = require("./models/User");
 
 const ROOT = __dirname;
@@ -62,8 +63,6 @@ const userSessionMiddleware = session({
     }
 });
 
-const restaurants = JSON.parse(fs.readFileSync(path.join(ROOT, "restaurants.json"), "utf8"));
-const restaurantById = new Map(restaurants.map((restaurant) => [restaurant.id, restaurant]));
 fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(APPLICATIONS_FILE)) fs.writeFileSync(APPLICATIONS_FILE, "[]\n", "utf8");
 
@@ -243,7 +242,7 @@ function requireAdmin(request, response) {
     return true;
 }
 
-function validateOrder(payload) {
+async function validateOrder(payload) {
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
         return { error: "Order details are invalid." };
     }
@@ -251,14 +250,16 @@ function validateOrder(payload) {
     const customerName = typeof payload.customerName === "string" ? payload.customerName.trim() : "";
     const phone = typeof payload.phone === "string" ? payload.phone.trim() : "";
     const address = typeof payload.address === "string" ? payload.address.trim() : "";
-    const restaurant = restaurantById.get(payload.restaurantId);
+    const restaurant = typeof payload.restaurantId === "string"
+        ? await Restaurant.findOne({ id: payload.restaurantId, status: "approved" }).lean()
+        : null;
 
     if (customerName.length < 2 || customerName.length > 80) return { error: "Enter a name between 2 and 80 characters." };
     if (!/^[6-9]\d{9}$/.test(phone)) return { error: "Enter a valid 10-digit Indian mobile number." };
     if (address.length < 8 || address.length > 300) return { error: "Enter a delivery address between 8 and 300 characters." };
     if (!restaurant) return { error: "The selected restaurant could not be found." };
-    if (restaurant.sampleData && process.env.ALLOW_SAMPLE_ORDERS !== "true") {
-        return { error: "This sample restaurant is not accepting real orders yet." };
+    if (!Array.isArray(restaurant.items) || restaurant.items.length === 0) {
+        return { error: "This restaurant does not have an available menu yet." };
     }
     if (payload.paymentMethod !== "cash_on_delivery") return { error: "Cash on delivery is the only payment method currently available." };
     if (!Array.isArray(payload.items) || payload.items.length < 1 || payload.items.length > 30) {
@@ -366,6 +367,16 @@ async function handleRequest(request, response) {
         return;
     }
 
+    if ((request.method === "GET" || request.method === "HEAD") &&
+        pathname === "/" && !request.session.userId) {
+        response.writeHead(302, {
+            Location: "/login.html",
+            "Cache-Control": "no-store"
+        });
+        response.end();
+        return;
+    }
+
     if ((request.method === "GET" || request.method === "HEAD") && serveStatic(request, response, pathname)) return;
 
     if (request.method === "GET" && pathname === "/api/restaurants") {
@@ -374,7 +385,13 @@ async function handleRequest(request, response) {
             sendError(response, 400, "Choose a supported delivery city.");
             return;
         }
-        sendJson(response, 200, city ? restaurants.filter((restaurant) => restaurant.city === city) : restaurants);
+        const filter = { status: "approved", "items.0": { $exists: true } };
+        if (city) filter.city = city;
+        const visibleRestaurants = await Restaurant.find(filter)
+            .select("id name city area cuisines rating deliveryMinutes deliveryFee priceForTwo offer image items")
+            .sort({ name: 1 })
+            .lean();
+        sendJson(response, 200, visibleRestaurants);
         return;
     }
 
@@ -512,7 +529,7 @@ async function handleRequest(request, response) {
 
     if (request.method === "POST" && pathname === "/api/orders") {
         const payload = await readJsonBody(request);
-        const result = validateOrder(payload);
+        const result = await validateOrder(payload);
         if (result.error) {
             sendError(response, 400, result.error);
             return;
@@ -535,6 +552,18 @@ async function handleRequest(request, response) {
             customerUserId: request.session.userId || undefined
         });
         sendJson(response, 201, getPublicOrder(order));
+        return;
+    }
+
+    if (request.method === "GET" && pathname === "/api/orders/mine") {
+        if (!request.session.userId) {
+            sendError(response, 401, "Please sign in to view your orders.");
+            return;
+        }
+        const orders = await Order.find({ customerUserId: request.session.userId })
+            .sort({ timestamp: -1 })
+            .lean();
+        sendJson(response, 200, orders.map(getPublicOrder));
         return;
     }
 

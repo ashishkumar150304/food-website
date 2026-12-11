@@ -19,7 +19,7 @@
 </head>
 <body>
     <header class="site-header" id="top">
-<a class="brand" href="/" aria-label="SHAUNDIK home">
+<a class="brand" href="/home.html" aria-label="SHAUNDIK home">
             <span class="brand-mark">S</span>
             <span>SHAUNDIK</span>
         </a>
@@ -42,7 +42,8 @@
             </label>
             <a href="#restaurants">Restaurants</a>
             <a class="header-link" href="/track-order.html">Track order</a>
-            <a class="header-link account-link" href="/login.html">Log in</a>
+            <span class="header-link account-name" id="accountName" hidden></span>
+            <a class="header-link account-login" id="accountLogin" href="/login.html">Log In</a>
             <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
                 <span aria-hidden="true">☾</span><span class="theme-label">Dark</span>
             </button>
@@ -94,21 +95,20 @@
                     </select>
                 </label>
             </div>
-            <p class="sample-data-notice">Preview only: these are sample listings, not real partner restaurants. Real listings go live after restaurant verification.</p>
             <p class="result-count" id="resultCount" aria-live="polite"></p>
             <div class="restaurant-grid" id="restaurantGrid" aria-live="polite"></div>
         </section>
     </main>
 
     <footer class="site-footer">
-        <a class="brand footer-brand" href="/"><span class="brand-mark">S</span><span>SHAUNDIK</span></a>
+        <a class="brand footer-brand" href="/home.html"><span class="brand-mark">S</span><span>SHAUNDIK</span></a>
         <p>Good food brings us together.</p>
         <a href="/track-order.html">Track your order</a>
         <a href="/login.html">Log in</a>
         <a href="/signup.html">Create account</a>
         <a href="/partner.html">List your restaurant</a>
         <a href="/admin.html">Admin</a>
-        <small>Preview build · Sample restaurants</small>
+        <small>Approved restaurant partners · Filtered by delivery city</small>
     </footer>
 
     <dialog class="app-dialog menu-dialog" id="menuDialog">

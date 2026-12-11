@@ -13,34 +13,44 @@
 </head>
 <body class="tracking-page">
     <header class="site-header auth-header">
-        <a class="brand" href="/" aria-label="SHAUNDIK home"><span class="brand-mark">S</span><span>SHAUNDIK</span></a>
-        <a class="back-to-store" href="/">← Back to food</a>
+        <a class="brand" href="/home.html" aria-label="SHAUNDIK home"><span class="brand-mark">S</span><span>SHAUNDIK</span></a>
+        <a class="back-to-store" href="/home.html">← Back to food</a>
     </header>
     <main class="tracking-main">
         <section class="tracking-card">
             <p class="eyebrow">ORDER UPDATES</p>
             <h1>Track your order</h1>
-            <p class="tracking-intro">Enter the order ID from your confirmation to see its latest status.</p>
-            <form class="tracking-page-form" id="orderTrackingForm">
-                <label for="orderId">Order ID</label>
-                <div class="tracking-page-input-row">
-                    <input id="orderId" name="orderId" placeholder="CH-0123456789ABCDEF"
-                        pattern="CH-[A-Fa-f0-9]{16}" maxlength="19" autocapitalize="characters" required>
-                    <button class="primary-button" type="submit">Track order</button>
+            <p class="tracking-intro">View your recent orders or look up a specific order ID.</p>
+            <div id="manualOrderTracking">
+                <form class="tracking-page-form" id="orderTrackingForm">
+                    <label for="orderId">Order ID</label>
+                    <div class="tracking-page-input-row">
+                        <input id="orderId" name="orderId" placeholder="CH-0123456789ABCDEF"
+                            pattern="CH-[A-Fa-f0-9]{16}" maxlength="19" autocapitalize="characters" required>
+                        <button class="primary-button" type="submit">Track order</button>
+                    </div>
+                </form>
+                <p class="tracking-page-message" id="trackingMessage" role="status" aria-live="polite"></p>
+                <section class="tracking-page-result" id="trackingResult" aria-live="polite" hidden>
+                    <div class="tracking-page-result-heading">
+                        <div><p class="eyebrow">YOUR ORDER</p><h2 id="trackedRestaurant"></h2></div>
+                        <button class="secondary-button" id="refreshTrackedOrder" type="button">Refresh</button>
+                    </div>
+                    <p class="tracked-order-id" id="trackedOrderId"></p>
+                    <p class="tracked-status" id="trackedStatus"></p>
+                    <p class="tracked-time" id="trackedTime"></p>
+                    <div class="tracking-progress" id="trackingProgress"></div>
+                    <div class="tracking-order-lines" id="trackedItems"></div>
+                    <div class="tracking-total"><span>Total</span><strong id="trackedTotal"></strong></div>
+                </section>
+            </div>
+            <section class="order-history" id="orderHistory" aria-labelledby="orderHistoryHeading" hidden>
+                <div class="order-history-heading">
+                    <h2 id="orderHistoryHeading">Your orders</h2>
+                    <button class="secondary-button" id="refreshOrderHistory" type="button">Refresh</button>
                 </div>
-            </form>
-            <p class="tracking-page-message" id="trackingMessage" role="status" aria-live="polite"></p>
-            <section class="tracking-page-result" id="trackingResult" aria-live="polite" hidden>
-                <div class="tracking-page-result-heading">
-                    <div><p class="eyebrow">YOUR ORDER</p><h2 id="trackedRestaurant"></h2></div>
-                    <button class="secondary-button" id="refreshTrackedOrder" type="button">Refresh</button>
-                </div>
-                <p class="tracked-order-id" id="trackedOrderId"></p>
-                <p class="tracked-status" id="trackedStatus"></p>
-                <p class="tracked-time" id="trackedTime"></p>
-                <div class="tracking-progress" id="trackingProgress"></div>
-                <div class="tracking-order-lines" id="trackedItems"></div>
-                <div class="tracking-total"><span>Total</span><strong id="trackedTotal"></strong></div>
+                <p class="tracking-page-message" id="orderHistoryMessage" role="status" aria-live="polite"></p>
+                <div class="customer-order-list" id="orderHistoryList"></div>
             </section>
         </section>
     </main>

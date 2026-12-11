@@ -1,10 +1,10 @@
 # SHAUNDIK marketplace preview
 
-This is the first development milestone for the proposed SHAUNDIK food marketplace. It has city-filtered sample restaurant cards and a restaurant partner application form. Partner applications are stored on the server and can be reviewed from the protected admin page. It does not yet include restaurant self-service/menu management, rider accounts/assignment, a native Android app, or online payments.
+This is the first development milestone for the proposed SHAUNDIK food marketplace. The storefront loads approved restaurants with menus from the MongoDB `restaurants` collection and filters them by delivery city. Partner applications are still stored on the server and reviewed from the protected admin page. It does not yet include restaurant self-service/menu management, rider accounts/assignment, a native Android app, or online payments.
 
 The customer storefront includes an install prompt for supported Android browsers. This is a PWA shortcut, not a Play Store Android package.
 
-The restaurant data is fictional sample data for layout testing. It is not sourced from real restaurants, and sample restaurants cannot receive real orders unless `ALLOW_SAMPLE_ORDERS=true` is enabled for local testing.
+Only documents with `status: "approved"` and at least one menu item are shown or can receive orders. See `models/Restaurant.js` for the restaurant/menu schema. The existing partner-application workflow does not publish restaurant records; an application marked "Approved for setup" must still be entered as a restaurant with its menu before it appears in the storefront.
 
 ## Run on Windows
 
@@ -21,8 +21,6 @@ The restaurant data is fictional sample data for layout testing. It is not sourc
 4. Open `http://localhost:3000` for the customer preview.
 5. Open `http://localhost:3000/partner.html` to submit a restaurant application.
 6. Open `http://localhost:3000/admin.html` to review applications.
-
-For local-only checkout testing with fictional sample restaurants, set `$env:ALLOW_SAMPLE_ORDERS = "true"` before starting the server. This must not be enabled for a public launch.
 
 ## Current development limits
 

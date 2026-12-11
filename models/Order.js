@@ -24,7 +24,7 @@ const orderSchema = new mongoose.Schema({
     phone: { type: String, required: true },
     address: { type: String, required: true, maxlength: 300 },
     timestamp: { type: Date, required: true, default: Date.now },
-    customerUserId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    customerUserId: { type: mongoose.Schema.Types.ObjectId, ref: "User", index: true },
     restaurantId: { type: String, required: true },
     restaurantName: { type: String, required: true },
     subtotal: { type: Number, required: true, min: 0 },

@@ -35,6 +35,28 @@ let toastTimeout;
 let trackedOrderId = "";
 let trackingRefreshTimer;
 
+async function updateAccountNavigation() {
+    const accountName = document.getElementById("accountName");
+    const accountLogin = document.getElementById("accountLogin");
+    try {
+        const response = await fetch("/api/auth/me", {
+            headers: { Accept: "application/json" },
+            cache: "no-store"
+        });
+        if (!response.ok) throw new Error("Could not load the signed-in user.");
+        const result = await response.json();
+        if (result.user && typeof result.user.name === "string") {
+            accountName.textContent = result.user.name;
+            accountName.hidden = false;
+            accountLogin.hidden = true;
+        }
+    } catch (error) {
+        console.error("Could not update the account navigation:", error);
+    }
+}
+
+void updateAccountNavigation();
+
 function setTheme(theme) {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -483,14 +505,16 @@ document.querySelectorAll("dialog").forEach((dialog) => {
 document.getElementById("checkoutForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     checkoutMessage.textContent = "";
-    if (!state.cart.restaurantId || state.cart.items.length === 0) {
+    const checkoutForm = event.currentTarget;
+    if (!state.cart.restaurantId || !Array.isArray(state.cart.items) ||
+        state.cart.items.length === 0 || getCartLines().length === 0) {
         checkoutMessage.textContent = "Your cart is empty.";
         return;
     }
 
-    const submitButton = event.currentTarget.querySelector("button[type='submit']");
+    const submitButton = checkoutForm.querySelector("button[type='submit']");
     submitButton.disabled = true;
-    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const values = Object.fromEntries(new FormData(checkoutForm).entries());
     try {
         const order = await requestJson("/api/orders", {
             method: "POST",
@@ -504,7 +528,7 @@ document.getElementById("checkoutForm").addEventListener("submit", async (event)
         state.cart = { restaurantId: null, items: [] };
         saveCart();
         renderCart();
-        event.currentTarget.reset();
+        checkoutForm.reset();
         cartDialog.close();
         trackedOrderId = order.id;
         document.getElementById("trackingOrderId").value = order.id;
