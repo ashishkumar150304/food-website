@@ -35,33 +35,6 @@ let toastTimeout;
 let trackedOrderId = "";
 let trackingRefreshTimer;
 
-async function updateAccountNavigation() {
-    const accountName = document.getElementById("accountName");
-    const accountLogin = document.getElementById("accountLogin");
-    try {
-        const response = await fetch("/api/auth/me", {
-            credentials: "include",
-            headers: { Accept: "application/json" },
-            cache: "no-store"
-        });
-        if (!response.ok) throw new Error("Could not load the signed-in user.");
-        const result = await response.json();
-        if (result.user && typeof result.user.name === "string") {
-            accountName.textContent = result.user.name;
-            accountName.hidden = false;
-            accountLogin.hidden = true;
-        } else {
-            accountName.textContent = "";
-            accountName.hidden = true;
-            accountLogin.hidden = false;
-        }
-    } catch (error) {
-        console.error("Could not update the account navigation:", error);
-    }
-}
-
-void updateAccountNavigation();
-
 function setTheme(theme) {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem(THEME_STORAGE_KEY, theme);

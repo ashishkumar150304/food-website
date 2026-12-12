@@ -10,12 +10,19 @@
     <title>Partner with SHAUNDIK</title>
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/partner.css">
+    <script src="/account-nav.js" defer></script>
     <script src="/partner.js" defer></script>
 </head>
 <body class="partner-page">
     <header class="site-header">
         <a class="brand" href="/"><span class="brand-mark">S</span><span>SHAUNDIK</span></a>
-        <a class="back-to-store" href="/">← Back to food</a>
+        <div class="profile-header-actions">
+            <a class="back-to-store" href="/">← Back to food</a>
+            <nav class="account-nav" aria-label="Account navigation">
+                <a class="header-link account-name" id="accountName" href="/profile.html" hidden></a>
+                <a class="header-link account-login" id="accountLogin" href="/login.html">Log in</a>
+            </nav>
+        </div>
     </header>
     <main class="partner-main">
         <section class="partner-card">

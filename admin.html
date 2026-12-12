@@ -8,6 +8,7 @@
     <title>SHAUNDIK — Admin</title>
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/admin.css">
+    <script src="/account-nav.js" defer></script>
     <script src="/admin.js" defer></script>
 </head>
 <body class="admin-page">
@@ -15,6 +16,10 @@
         <a class="brand" href="/"><span class="brand-mark">S</span><span>SHAUNDIK</span></a>
         <div class="admin-header-label">Marketplace admin</div>
         <a class="back-to-store" href="/">← Back to store</a>
+        <nav class="account-nav" aria-label="Account navigation">
+            <a class="header-link account-name" id="accountName" href="/profile.html" hidden></a>
+            <a class="header-link account-login" id="accountLogin" href="/login.html">Log in</a>
+        </nav>
     </header>
     <main class="admin-main">
         <section class="admin-login-card" id="adminLoginCard">

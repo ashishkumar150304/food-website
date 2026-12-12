@@ -170,6 +170,15 @@ function getPublicOrder(order) {
     };
 }
 
+function getCustomerOrder(order) {
+    const document = typeof order.toObject === "function" ? order.toObject() : order;
+    return {
+        ...getPublicOrder(document),
+        phone: document.phone,
+        restaurantId: document.restaurantId
+    };
+}
+
 function getAdminOrder(order) {
     const document = typeof order.toObject === "function" ? order.toObject() : order;
     return {
@@ -315,6 +324,7 @@ function serveStatic(request, response, pathname) {
         "/": "index.html",
         "/index.html": "index.html",
         "/home.html": "home.html",
+        "/profile.html": "profile.html",
         "/admin.html": "admin.html",
         "/login.html": "login.html",
         "/signup.html": "signup.html",
@@ -325,6 +335,8 @@ function serveStatic(request, response, pathname) {
         "/admin.css": "admin.css",
         "/styles.css": "styles.css",
         "/store.js": "store.js",
+        "/account-nav.js": "account-nav.js",
+        "/profile.js": "profile.js",
         "/admin.js": "admin.js",
         "/auth.js": "auth.js",
         "/track-order.js": "track-order.js",
@@ -561,9 +573,10 @@ async function handleRequest(request, response) {
             return;
         }
         const orders = await Order.find({ customerUserId: request.session.userId })
+            .select("orderId items totalAmount status timestamp phone restaurantId restaurantName")
             .sort({ timestamp: -1 })
             .lean();
-        sendJson(response, 200, orders.map(getPublicOrder));
+        sendJson(response, 200, orders.map(getCustomerOrder));
         return;
     }
 

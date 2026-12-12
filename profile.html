@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#281044">
+    <meta name="description" content="Manage your SHAUNDIK account and past food orders.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" href="/icons/shaundik.svg" type="image/svg+xml">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("shaundikTheme") === "dark" ? "dark" : "light"; } catch { document.documentElement.dataset.theme = "light"; }</script>
+    <title>My Account — SHAUNDIK</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/account-nav.js" defer></script>
+    <script src="/profile.js" defer></script>
+</head>
+<body class="profile-page">
+    <header class="site-header profile-header">
+        <a class="brand" href="/home.html" aria-label="SHAUNDIK home">
+            <span class="brand-mark">S</span><span>SHAUNDIK</span>
+        </a>
+        <div class="profile-header-actions">
+            <a class="back-to-store" href="/home.html">← Back to food</a>
+            <nav class="account-nav" aria-label="Account navigation">
+                <a class="header-link account-name" id="accountName" href="/profile.html" hidden></a>
+                <a class="header-link account-login" id="accountLogin" href="/login.html">Log in</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="profile-main">
+        <section class="profile-intro">
+            <p class="eyebrow">YOUR SHAUNDIK</p>
+            <h1>My Account</h1>
+            <p>All your details, saved in one place.</p>
+        </section>
+
+        <section class="profile-details-card" aria-labelledby="profileName">
+            <div class="profile-avatar" id="profileAvatar" aria-hidden="true">S</div>
+            <div class="profile-details">
+                <h2 id="profileName">Loading your profile…</h2>
+                <div class="profile-contact-grid">
+                    <div><span>Mobile number</span><strong id="profilePhone">—</strong></div>
+                    <div><span>Email address</span><strong id="profileEmail">—</strong></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="profile-options-section" aria-labelledby="profileOptionsHeading">
+            <div class="profile-section-heading">
+                <div><p class="eyebrow">YOUR SHORTCUTS</p><h2 id="profileOptionsHeading">Account options</h2></div>
+            </div>
+            <div class="profile-options-grid">
+                <article class="profile-option">
+                    <span class="profile-option-icon address-icon" aria-hidden="true">⌖</span>
+                    <div><h3>Saved Address</h3><p>Your delivery destinations</p></div>
+                    <span class="profile-option-arrow" aria-hidden="true">›</span>
+                </article>
+                <article class="profile-option">
+                    <span class="profile-option-icon payment-icon" aria-hidden="true">▤</span>
+                    <div><h3>Payment Modes</h3><p>Manage how you pay</p></div>
+                    <span class="profile-option-arrow" aria-hidden="true">›</span>
+                </article>
+                <article class="profile-option">
+                    <span class="profile-option-icon refund-icon" aria-hidden="true">↩</span>
+                    <div><h3>My Refunds</h3><p>View refund updates</p></div>
+                    <span class="profile-option-arrow" aria-hidden="true">›</span>
+                </article>
+                <article class="profile-option">
+                    <span class="profile-option-icon wallet-icon" aria-hidden="true">₹</span>
+                    <div><h3>SHAUNDIK Wallet</h3><p>Credits and balance</p></div>
+                    <span class="profile-option-arrow" aria-hidden="true">›</span>
+                </article>
+                <article class="profile-option">
+                    <span class="profile-option-icon offers-icon" aria-hidden="true">%</span>
+                    <div><h3>Offers</h3><p>Deals picked for you</p></div>
+                    <span class="profile-option-arrow" aria-hidden="true">›</span>
+                </article>
+                <article class="profile-option">
+                    <span class="profile-option-icon help-icon" aria-hidden="true">?</span>
+                    <div><h3>Help &amp; Support</h3><p>We’re here to help</p></div>
+                    <span class="profile-option-arrow" aria-hidden="true">›</span>
+                </article>
+            </div>
+        </section>
+
+        <section class="past-orders-section" id="pastOrders" aria-labelledby="pastOrdersHeading">
+            <div class="profile-section-heading">
+                <div><p class="eyebrow">YOUR FOOD JOURNEY</p><h2 id="pastOrdersHeading">Past Orders</h2></div>
+                <a class="past-orders-link" href="/track-order.html">Track an order <span aria-hidden="true">→</span></a>
+            </div>
+            <p class="profile-error" id="profileError" role="alert" aria-live="polite"></p>
+            <div class="profile-order-list" id="pastOrderList" aria-live="polite">
+                <div class="profile-empty">Loading your orders…</div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="profile-footer">
+        <a href="/home.html">SHAUNDIK</a>
+        <span>Good food brings us together.</span>
+        <a href="/track-order.html">Track an order</a>
+    </footer>
+</body>
+</html>

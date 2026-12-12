@@ -22,6 +22,16 @@ Only documents with `status: "approved"` and at least one menu item are shown or
 5. Open `http://localhost:3000/partner.html` to submit a restaurant application.
 6. Open `http://localhost:3000/admin.html` to review applications.
 
+## Seed sample restaurants
+
+With `MONGODB_URI` set in the root `.env` file, run this command from the project root:
+
+```powershell
+node seed.js
+```
+
+The script upserts five sample Greater Noida restaurants into `restaurants` and four menu items per restaurant into `foodItems`. It also embeds each menu in its restaurant document for the current storefront and checkout. Running it again updates these same sample records without deleting other restaurant data.
+
 ## Current development limits
 
 - The four launch cities are Noida, Greater Noida, Delhi and Gurugram.

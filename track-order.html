@@ -9,12 +9,19 @@
     <script>try { document.documentElement.dataset.theme = localStorage.getItem("shaundikTheme") === "dark" ? "dark" : "light"; } catch { document.documentElement.dataset.theme = "light"; }</script>
     <title>Track your order — SHAUNDIK</title>
     <link rel="stylesheet" href="/styles.css">
+    <script src="/account-nav.js" defer></script>
     <script src="/track-order.js" defer></script>
 </head>
 <body class="tracking-page">
     <header class="site-header auth-header">
         <a class="brand" href="/home.html" aria-label="SHAUNDIK home"><span class="brand-mark">S</span><span>SHAUNDIK</span></a>
-        <a class="back-to-store" href="/home.html">← Back to food</a>
+        <div class="profile-header-actions">
+            <a class="back-to-store" href="/home.html">← Back to food</a>
+            <nav class="account-nav" aria-label="Account navigation">
+                <a class="header-link account-name" id="accountName" href="/profile.html" hidden></a>
+                <a class="header-link account-login" id="accountLogin" href="/login.html">Log in</a>
+            </nav>
+        </div>
     </header>
     <main class="tracking-main">
         <section class="tracking-card">
