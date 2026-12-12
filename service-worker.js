@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "shaundik-shell-v7";
+const CACHE_NAME = "shaundik-shell-v9";
 const APP_SHELL = [
     "/",
     "/index.html",

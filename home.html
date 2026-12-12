@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#fc8019">
+    <meta name="theme-color" content="#281044">
     <meta name="description" content="Discover local restaurants and explore food delivery options with SHAUNDIK.">
     <meta property="og:title" content="SHAUNDIK — Food delivered">
     <meta property="og:description" content="Discover local restaurants and explore food delivery options with SHAUNDIK.">
@@ -17,76 +17,126 @@
     <link rel="stylesheet" href="/styles.css">
     <script src="/store.js" defer></script>
 </head>
-<body>
+<body class="home-page">
     <header class="site-header" id="top">
-<a class="brand" href="/home.html" aria-label="SHAUNDIK home">
-            <span class="brand-mark">S</span>
-            <span>SHAUNDIK</span>
-        </a>
-        <div class="delivery-location">
-            <span class="location-icon" aria-hidden="true">⌖</span>
-            <label>
-                <strong>Delivering to</strong>
-                <select id="citySelect" aria-label="Choose delivery city">
-                    <option value="Noida">Noida</option>
-                    <option value="Greater Noida">Greater Noida</option>
-                    <option value="Delhi">Delhi</option>
-                    <option value="Gurugram">Gurugram</option>
-                </select>
-            </label>
+        <div class="home-header-inner">
+            <a class="brand" href="/home.html" aria-label="SHAUNDIK home">
+                <span class="brand-mark" aria-hidden="true">S</span>
+                <span class="brand-name">SHAUNDIK</span>
+            </a>
+            <div class="delivery-location">
+                <span class="location-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.3"/></svg>
+                </span>
+                <label>
+                    <strong>DELIVER TO</strong>
+                    <span class="location-name">Home -</span>
+                    <select id="citySelect" aria-label="Choose delivery city">
+                        <option value="Noida">Noida</option>
+                        <option value="Greater Noida">Greater Noida</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Gurugram">Gurugram</option>
+                    </select>
+                </label>
+            </div>
+            <nav class="header-actions" aria-label="Account and order actions">
+                <label class="nav-search">
+                    <span aria-hidden="true">⌕</span>
+                    <input id="navbarSearch" type="search" placeholder="Search food" aria-label="Search food or restaurants" autocomplete="off">
+                </label>
+                <a class="header-link desktop-track-link" href="/track-order.html">Track order</a>
+                <span class="account-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+                </span>
+                <span class="header-link account-name" id="accountName" hidden></span>
+                <a class="account-login" id="accountLogin" href="/login.html" aria-label="Your profile"><span>Profile</span></a>
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+                    <span aria-hidden="true">☾</span><span class="theme-label">Dark</span>
+                </button>
+                <button class="text-button" id="installAppButton" type="button" hidden>Install app</button>
+                <button class="cart-button" id="openCartButton" type="button">
+                    <span aria-hidden="true">▣</span> Cart <span class="cart-count" id="cartCount">0</span>
+                </button>
+            </nav>
         </div>
-        <nav class="header-actions" aria-label="Main navigation">
-            <label class="nav-search">
-                <span aria-hidden="true">⌕</span>
-                <input id="navbarSearch" type="search" placeholder="Search food" aria-label="Search food or restaurants" autocomplete="off">
-            </label>
-            <a href="#restaurants">Restaurants</a>
-            <a class="header-link" href="/track-order.html">Track order</a>
-            <span class="header-link account-name" id="accountName" hidden></span>
-            <a class="header-link account-login" id="accountLogin" href="/login.html">Log In</a>
-            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
-                <span aria-hidden="true">☾</span><span class="theme-label">Dark</span>
-            </button>
-            <button class="text-button" id="installAppButton" type="button" hidden>Install app</button>
-            <button class="cart-button" id="openCartButton" type="button">
-                <span aria-hidden="true">▣</span> Cart <span class="cart-count" id="cartCount">0</span>
-            </button>
-        </nav>
     </header>
 
-    <main>
-        <section class="hero">
-            <div class="hero-content">
-                <p class="eyebrow">SHAUNDIK · GOOD FOOD, DELIVERED</p>
-                <h1>Your next<br><span>great meal</span> is here.</h1>
-                <p class="hero-copy">Discover local restaurants and order your next favourite meal.</p>
-                <label class="search-box">
-                    <span aria-hidden="true">⌕</span>
-                    <input id="restaurantSearch" type="search" placeholder="Search restaurants or dishes" autocomplete="off">
-                    <a href="#restaurants" class="search-submit" aria-label="Browse restaurants">Find food</a>
-                </label>
-                <div class="hero-meta"><span>✦</span> Fresh picks from restaurants near you</div>
+    <main class="home-main">
+        <section class="app-categories" aria-label="Explore SHAUNDIK">
+            <a class="app-category active" href="#restaurants">
+                <span class="app-category-icon food-icon" aria-hidden="true">🍽️</span><span>Food</span>
+            </a>
+            <a class="app-category" href="#restaurants">
+                <span class="app-category-icon instamart-icon" aria-hidden="true">🛍️</span><span>Instamart</span>
+            </a>
+            <a class="app-category" href="#restaurants">
+                <span class="app-category-icon dineout-icon" aria-hidden="true">🍴</span><span>Dineout</span>
+            </a>
+            <a class="app-category" href="#restaurants">
+                <span class="app-category-icon scenes-icon" aria-hidden="true">🎟️</span><span>Scenes</span>
+            </a>
+        </section>
+
+        <section class="home-search content-width" aria-label="Search restaurants and dishes">
+            <label class="search-box">
+                <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+                <input id="restaurantSearch" type="search" aria-label="Search for restaurants, items or more" placeholder="Search for restaurant, item or more" autocomplete="off">
+                <span class="search-divider" aria-hidden="true"></span>
+                <span class="microphone-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg>
+                </span>
+            </label>
+        </section>
+
+        <section class="deals-section content-width" aria-labelledby="dealsHeading">
+            <div class="section-heading deals-heading">
+                <div><p class="eyebrow">A LITTLE SOMETHING EXTRA</p><h1 id="dealsHeading">Deals worth sharing</h1></div>
+                <span class="deals-scroll-hint">Swipe to explore <span aria-hidden="true">→</span></span>
             </div>
-            <div class="hero-art" aria-hidden="true">
-                <div class="hero-orbit"></div>
-                <div class="hero-food">🍜</div>
-                <span class="floating-food food-one">🍕</span>
-                <span class="floating-food food-two">🥗</span>
-                <span class="floating-food food-three">🍔</span>
-                <div class="delivery-badge"><span>⚡</span><strong>Fast delivery</strong><small>Right to your door</small></div>
+            <div class="deals-scroller">
+                <article class="deal-card deal-card-pink">
+                    <span class="deal-kicker">GOOD FOOD, GOOD MOOD</span>
+                    <strong>Min ₹150 OFF</strong>
+                    <span>on your next order</span>
+                    <span class="deal-art" aria-hidden="true">🍕</span>
+                </article>
+                <article class="deal-card deal-card-purple">
+                    <span class="deal-kicker">MAKE IT A NIGHT</span>
+                    <strong>Party Under ₹1499</strong>
+                    <span>big flavours, better plans</span>
+                    <span class="deal-art" aria-hidden="true">🥳</span>
+                </article>
+                <article class="deal-card deal-card-orange">
+                    <span class="deal-kicker">A TREAT FOR YOU</span>
+                    <strong>Up to 40% OFF</strong>
+                    <span>on crowd favourites</span>
+                    <span class="deal-art" aria-hidden="true">🍜</span>
+                </article>
+                <article class="deal-card deal-card-blue">
+                    <span class="deal-kicker">LUNCH, SORTED</span>
+                    <strong>Meals from ₹99</strong>
+                    <span>made for midday cravings</span>
+                    <span class="deal-art" aria-hidden="true">🥗</span>
+                </article>
             </div>
         </section>
 
-        <section class="category-section content-width" aria-labelledby="categoryHeading">
+        <section class="category-section content-width cuisine-section" aria-labelledby="categoryHeading">
             <div class="section-heading">
-                <div><p class="eyebrow">WHAT ARE YOU CRAVING?</p><h2 id="categoryHeading">Explore by cuisine</h2></div>
+                <div><p class="eyebrow">PICK YOUR CRAVING</p><h2 id="categoryHeading">Explore by cuisine</h2></div>
             </div>
             <div class="category-list" id="categoryList" aria-label="Filter by cuisine"></div>
         </section>
 
+        <section class="food-section content-width" id="food" aria-labelledby="foodHeading" hidden>
+            <h2 id="foodHeading">Popular dishes</h2>
+            <p class="result-count" id="foodResultCount" aria-live="polite"></p>
+            <div class="food-grid" id="foodGrid" aria-live="polite"></div>
+        </section>
+
         <section class="restaurant-section content-width" id="restaurants" aria-labelledby="restaurantHeading">
             <div class="section-heading restaurant-heading">
-                <div><p class="eyebrow">MADE FOR YOUR CRAVINGS</p><h2 id="restaurantHeading">Restaurants near you</h2></div>
+                <div><p class="eyebrow">GOOD FOOD, RIGHT AROUND YOU</p><h2 id="restaurantHeading">Top restaurants near you</h2></div>
                 <label class="sort-control">Sort by
                     <select id="sortRestaurants" aria-label="Sort restaurants">
                         <option value="recommended">Recommended</option>
@@ -157,13 +207,13 @@
     </dialog>
 
     <nav class="mobile-app-nav" aria-label="App navigation">
-        <a href="#top" class="mobile-nav-link active"><span aria-hidden="true">⌂</span><small>Home</small></a>
-        <a href="#restaurants" class="mobile-nav-link"><span aria-hidden="true">⌕</span><small>Explore</small></a>
-        <button class="mobile-nav-link" id="mobileTrackOrderButton" type="button"><span aria-hidden="true">◷</span><small>Track</small></button>
-        <button class="mobile-nav-link mobile-cart-link" id="mobileOpenCartButton" type="button">
-            <span aria-hidden="true">▣</span><small>Cart <b id="mobileCartCount">0</b></small>
+        <a href="#top" class="mobile-nav-link active"><span aria-hidden="true">⌂</span><small>Food</small></a>
+        <a href="#restaurants" class="mobile-nav-link"><span aria-hidden="true">♡</span><small>EatRight</small></a>
+        <button class="mobile-nav-link" id="mobileOpenCartButton" type="button">
+            <span aria-hidden="true">↻</span><small>Reorder <b id="mobileCartCount">0</b></small>
         </button>
     </nav>
+    <button class="visually-hidden" id="mobileTrackOrderButton" type="button" tabindex="-1" aria-hidden="true"></button>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

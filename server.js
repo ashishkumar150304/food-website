@@ -314,7 +314,7 @@ function serveStatic(request, response, pathname) {
     const pages = {
         "/": "index.html",
         "/index.html": "index.html",
-        "/home.html": "index.html",
+        "/home.html": "home.html",
         "/admin.html": "admin.html",
         "/login.html": "login.html",
         "/signup.html": "signup.html",

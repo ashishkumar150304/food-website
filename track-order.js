@@ -59,6 +59,7 @@ async function fetchTrackedOrder(orderId = orderIdInput.value.trim().toUpperCase
 
     try {
         const response = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
+            credentials: "include",
             headers: { Accept: "application/json" }
         });
         const order = await response.json();
@@ -117,6 +118,7 @@ async function loadOrderHistory() {
     orderHistoryMessage.textContent = "";
     try {
         const response = await fetch("/api/orders/mine", {
+            credentials: "include",
             headers: { Accept: "application/json" },
             cache: "no-store"
         });
@@ -137,6 +139,7 @@ async function loadOrderHistory() {
 async function initializeTrackingPage() {
     try {
         const response = await fetch("/api/auth/me", {
+            credentials: "include",
             headers: { Accept: "application/json" },
             cache: "no-store"
         });

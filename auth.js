@@ -33,7 +33,7 @@ document.querySelectorAll("[data-auth-form]").forEach((form) => {
 
             const response = await fetch(endpoint, {
                 method: "POST",
-                credentials: "same-origin",
+                credentials: "include",
                 headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json"
@@ -47,7 +47,7 @@ document.querySelectorAll("[data-auth-form]").forEach((form) => {
             if (!response.ok) throw new Error(result.error || "Your request could not be completed.");
             message.textContent = "Signed in. Taking you to the storefront…";
             message.classList.add("success");
-            window.location.assign("/");
+            window.location.href = "/home.html";
         } catch (error) {
             message.textContent = error instanceof TypeError
                 ? "Could not reach the sign-in API. Open this page from the running SHAUNDIK server and try again."

@@ -40,6 +40,7 @@ async function updateAccountNavigation() {
     const accountLogin = document.getElementById("accountLogin");
     try {
         const response = await fetch("/api/auth/me", {
+            credentials: "include",
             headers: { Accept: "application/json" },
             cache: "no-store"
         });
@@ -49,6 +50,10 @@ async function updateAccountNavigation() {
             accountName.textContent = result.user.name;
             accountName.hidden = false;
             accountLogin.hidden = true;
+        } else {
+            accountName.textContent = "";
+            accountName.hidden = true;
+            accountLogin.hidden = false;
         }
     } catch (error) {
         console.error("Could not update the account navigation:", error);
@@ -94,6 +99,7 @@ function showToast(message) {
 async function requestJson(url, options = {}) {
     const response = await fetch(url, {
         ...options,
+        credentials: "include",
         headers: { "Content-Type": "application/json", ...(options.headers || {}) }
     });
     const result = await response.json();
