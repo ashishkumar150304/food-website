@@ -15,6 +15,8 @@ Only documents with `status: "approved"` and at least one menu item are shown or
    MONGODB_URI=your-mongodb-connection-string
    ADMIN_USERNAME=admin
    ADMIN_PASSWORD=choose-a-unique-password-with-12-or-more-characters
+   # Optional comma-separated frontend origins for credentialed cross-origin API requests
+   CORS_ORIGINS=https://your-frontend.example
    ```
 
 3. Run `npm start` in PowerShell.
@@ -30,7 +32,9 @@ With `MONGODB_URI` set in the root `.env` file, run this command from the projec
 node seed.js
 ```
 
-The script upserts five sample Greater Noida restaurants into `restaurants` and four menu items per restaurant into `foodItems`. It also embeds each menu in its restaurant document for the current storefront and checkout. Running it again updates these same sample records without deleting other restaurant data.
+The script upserts 17 sample restaurants (Greater Noida, Noida, Delhi and Gurugram) into `restaurants` and four menu items per restaurant into `foodItems`. It also embeds each menu in its restaurant document for the current storefront and checkout. Running it again updates these same sample records without deleting other restaurant data.
+
+User sessions use `SameSite=None; Secure` in production and `SameSite=Lax` for local HTTP development. For a separate frontend origin, set `CORS_ORIGINS` to its exact HTTPS origin (multiple origins may be comma-separated); do not use `*` with credentialed requests.
 
 ## Current development limits
 

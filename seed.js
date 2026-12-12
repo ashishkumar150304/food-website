@@ -113,6 +113,272 @@ const restaurants = [
     }
 ];
 
+const sampleFoodPhotos = [
+    "photo-1585937421612-70a008356fbe",
+    "photo-1550547660-d9450f859349",
+    "photo-1512621776951-a57141f2eefd",
+    "photo-1579751626657-72bc17010498",
+    "photo-1579871494447-9811cf80d66c",
+    "photo-1551024506-0bccd828d307"
+];
+
+function createCityRestaurant({
+    id,
+    name,
+    city,
+    area,
+    cuisines,
+    rating,
+    deliveryMinutes,
+    priceForTwo,
+    offer,
+    imageUrl,
+    dishes
+}) {
+    return {
+        id,
+        name,
+        city,
+        area,
+        status: "approved",
+        cuisines,
+        rating,
+        deliveryMinutes,
+        deliveryTime: deliveryMinutes,
+        deliveryFee: 25,
+        priceForTwo,
+        offer,
+        imageUrl,
+        items: dishes.map(([slug, itemName, description, price, veg], index) => ({
+            id: `${id}-${slug}`,
+            name: itemName,
+            description,
+            price,
+            veg,
+            imageUrl: `https://images.unsplash.com/${sampleFoodPhotos[index % sampleFoodPhotos.length]}?auto=format&fit=crop&w=700&q=80`
+        }))
+    };
+}
+
+restaurants.push(
+    createCityRestaurant({
+        id: "sample-haldirams-noida",
+        name: "Haldiram's",
+        city: "Noida",
+        area: "Sector 18",
+        cuisines: ["North Indian", "Snacks", "Desserts"],
+        rating: 4.4,
+        deliveryMinutes: 30,
+        priceForTwo: 400,
+        offer: "₹100 OFF above ₹399",
+        imageUrl: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=85",
+        dishes: [
+            ["chole-bhature", "Chole Bhature", "Fluffy bhature with spiced chickpea curry.", 219, true],
+            ["raj-kachori", "Raj Kachori", "Crisp kachori with yoghurt and chutneys.", 149, true],
+            ["paneer-thali", "Paneer Thali", "Paneer curry, dal, rice, roti and sides.", 299, true],
+            ["gulab-jamun", "Gulab Jamun", "Soft milk dumplings in rose-scented syrup.", 99, true]
+        ]
+    }),
+    createCityRestaurant({
+        id: "sample-big-chill-noida",
+        name: "The Big Chill Cafe",
+        city: "Noida",
+        area: "Sector 18",
+        cuisines: ["Italian", "Pasta", "Desserts"],
+        rating: 4.5,
+        deliveryMinutes: 40,
+        priceForTwo: 900,
+        offer: "Free dessert above ₹799",
+        imageUrl: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=900&q=85",
+        dishes: [
+            ["alfredo-pasta", "Penne Alfredo", "Penne pasta in parmesan cream sauce.", 395, true],
+            ["arrabbiata-pasta", "Penne Arrabbiata", "Pasta tossed in a spicy tomato sauce.", 365, true],
+            ["chicken-lasagne", "Chicken Lasagne", "Layered pasta baked with chicken and cheese.", 445, false],
+            ["chocolate-cake", "Chocolate Mousse Cake", "Rich chocolate cake with smooth mousse.", 225, true]
+        ]
+    }),
+    createCityRestaurant({
+        id: "sample-biryani-blues-noida",
+        name: "Biryani Blues",
+        city: "Noida",
+        area: "Sector 62",
+        cuisines: ["Biryani", "North Indian", "Kebabs"],
+        rating: 4.3,
+        deliveryMinutes: 35,
+        priceForTwo: 600,
+        offer: "20% OFF on biryani combos",
+        imageUrl: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=900&q=85",
+        dishes: [
+            ["chicken-biryani", "Hyderabadi Chicken Biryani", "Dum-cooked basmati rice with spiced chicken.", 329, false],
+            ["veg-biryani", "Subz Biryani", "Aromatic rice layered with seasonal vegetables.", 269, true],
+            ["paneer-tikka", "Paneer Tikka", "Tandoor-grilled paneer with peppers.", 249, true],
+            ["raita", "Mint Raita", "Cooling yoghurt with mint and mild spices.", 59, true]
+        ]
+    }),
+    createCityRestaurant({
+        id: "sample-cafe-coffee-day-noida",
+        name: "Cafe Coffee Day",
+        city: "Noida",
+        area: "Sector 50",
+        cuisines: ["Beverages", "Cafe", "Desserts"],
+        rating: 4.1,
+        deliveryMinutes: 25,
+        priceForTwo: 350,
+        offer: "Buy 1 Get 1 on select coffees",
+        imageUrl: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=900&q=85",
+        dishes: [
+            ["cappuccino", "Cappuccino", "Espresso topped with steamed milk foam.", 159, true],
+            ["cold-coffee", "Classic Cold Coffee", "Chilled coffee blended with creamy milk.", 189, true],
+            ["cafe-sandwich", "Grilled Veg Sandwich", "Toasted sandwich with vegetables and cheese.", 199, true],
+            ["brownie", "Walnut Brownie", "Warm chocolate brownie with crunchy walnuts.", 149, true]
+        ]
+    }),
+    createCityRestaurant({
+        id: "sample-saravana-bhavan-delhi",
+        name: "Saravana Bhavan",
+        city: "Delhi",
+        area: "Connaught Place",
+        cuisines: ["South Indian", "Vegetarian", "Dosa"],
+        rating: 4.5,
+        deliveryMinutes: 35,
+        priceForTwo: 500,
+        offer: "15% OFF on orders above ₹399",
+        imageUrl: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=900&q=85",
+        dishes: [
+            ["masala-dosa", "Masala Dosa", "Crisp dosa filled with spiced potato masala.", 189, true],
+            ["idli-vada", "Idli Vada Combo", "Steamed idlis and crisp vada with sambar.", 159, true],
+            ["onion-uttapam", "Onion Uttapam", "Soft rice-lentil pancake topped with onion.", 179, true],
+            ["filter-coffee", "South Indian Filter Coffee", "Traditional decoction coffee with milk.", 79, true]
+        ]
+    }),
+    createCityRestaurant({
+        id: "sample-karims-delhi",
+        name: "Karim's",
+        city: "Delhi",
+        area: "Jama Masjid",
+        cuisines: ["Mughlai", "North Indian", "Kebabs"],
+        rating: 4.3,
+        deliveryMinutes: 40,
+        priceForTwo: 800,
+        offer: "Free side on orders above ₹699",
+        imageUrl: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=900&q=85",
+        dishes: [
+            ["mutton-korma", "Mutton Korma", "Slow-cooked mutton in a rich Mughlai gravy.", 449, false],
+            ["chicken-jahangiri", "Chicken Jahangiri", "Tender chicken in a creamy spiced sauce.", 379, false],
+            ["seekh-kebab", "Seekh Kebab", "Char-grilled minced lamb with herbs and spices.", 329, false],
+            ["sheermal", "Sheermal", "Soft saffron bread baked in a tandoor.", 89, true]
+        ]
+    }),
+    createCityRestaurant({
+        id: "sample-burma-burma-delhi",
+        name: "Burma Burma",
+        city: "Delhi",
+        area: "Saket",
+        cuisines: ["Asian", "Burmese", "Vegetarian"],
+        rating: 4.6,
+        deliveryMinutes: 40,
+        priceForTwo: 1000,
+        offer: "₹150 OFF above ₹999",
+        imageUrl: "https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=900&q=85",
+        dishes: [
+            ["khow-suey", "Burmese Khow Suey", "Coconut curry noodles with crunchy toppings.", 425, true],
+            ["tea-leaf-salad", "Tea Leaf Salad", "Burmese fermented tea leaves with fresh vegetables.", 345, true],
+            ["tofu-bowl", "Crispy Tofu Bowl", "Rice bowl with Burmese-style tofu and greens.", 395, true],
+            ["coconut-tapioca", "Coconut Tapioca Pudding", "Chilled tapioca pearls in coconut milk.", 195, true]
+        ]
+    }),
+    createCityRestaurant({
+        id: "sample-naturals-delhi",
+        name: "Naturals Ice Cream",
+        city: "Delhi",
+        area: "Greater Kailash",
+        cuisines: ["Desserts", "Ice Cream", "Beverages"],
+        rating: 4.7,
+        deliveryMinutes: 25,
+        priceForTwo: 300,
+        offer: "10% OFF on family packs",
+        imageUrl: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=85",
+        dishes: [
+            ["tender-coconut", "Tender Coconut Scoop", "Creamy ice cream with real tender coconut.", 89, true],
+            ["chocolate-scoop", "Chocolate Scoop", "Rich chocolate ice cream made with fresh cream.", 89, true],
+            ["mango-scoop", "Mango Scoop", "Seasonal mango ice cream with fruit pulp.", 99, true],
+            ["ice-cream-pack", "Assorted Ice Cream Pack", "A family pack with four seasonal flavours.", 349, true]
+        ]
+    }),
+    createCityRestaurant({
+        id: "sample-barbecue-nation-gurugram",
+        name: "Barbeque Nation",
+        city: "Gurugram",
+        area: "Sector 29",
+        cuisines: ["North Indian", "Barbecue", "Kebabs"],
+        rating: 4.4,
+        deliveryMinutes: 45,
+        priceForTwo: 900,
+        offer: "₹200 OFF on grill boxes",
+        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=85",
+        dishes: [
+            ["paneer-tikka", "Paneer Tikka", "Smoky paneer cubes with peppers and spices.", 299, true],
+            ["chicken-tikka", "Chicken Tikka", "Yoghurt-marinated chicken grilled in a tandoor.", 379, false],
+            ["dal-makhani", "Dal Makhani", "Slow-cooked black lentils finished with cream.", 249, true],
+            ["gulab-jamun", "Gulab Jamun", "Warm milk dumplings in sugar syrup.", 99, true]
+        ]
+    }),
+    createCityRestaurant({
+        id: "sample-chaayos-gurugram",
+        name: "Chaayos",
+        city: "Gurugram",
+        area: "Cyber Hub",
+        cuisines: ["Tea", "Snacks", "Cafe"],
+        rating: 4.2,
+        deliveryMinutes: 25,
+        priceForTwo: 300,
+        offer: "Free chai on snack combos",
+        imageUrl: "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?auto=format&fit=crop&w=900&q=85",
+        dishes: [
+            ["ginger-chai", "Ginger Chai", "Freshly brewed chai with ginger and spices.", 99, true],
+            ["kulhad-chai", "Kulhad Chai", "Classic masala chai served in an earthen cup.", 109, true],
+            ["paneer-paratha", "Paneer Paratha", "Whole-wheat paratha stuffed with spiced paneer.", 189, true],
+            ["samosa", "Punjabi Samosa", "Crisp pastry filled with potato and peas.", 69, true]
+        ]
+    }),
+    createCityRestaurant({
+        id: "sample-wow-momo-gurugram",
+        name: "Wow! Momo",
+        city: "Gurugram",
+        area: "MG Road",
+        cuisines: ["Momos", "Tibetan", "Fast Food"],
+        rating: 4.1,
+        deliveryMinutes: 30,
+        priceForTwo: 350,
+        offer: "20% OFF on momo platters",
+        imageUrl: "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=900&q=85",
+        dishes: [
+            ["steamed-chicken-momo", "Steamed Chicken Momos", "Juicy chicken dumplings with spicy chutney.", 179, false],
+            ["veg-fried-momo", "Pan-Fried Veg Momos", "Vegetable dumplings crisped on the pan.", 169, true],
+            ["chicken-thukpa", "Chicken Thukpa", "Himalayan noodle soup with chicken and greens.", 229, false],
+            ["chocolate-momo", "Chocolate Momos", "Sweet dumplings filled with warm chocolate.", 149, true]
+        ]
+    }),
+    createCityRestaurant({
+        id: "sample-theobroma-gurugram",
+        name: "Theobroma",
+        city: "Gurugram",
+        area: "Golf Course Road",
+        cuisines: ["Bakery", "Desserts", "Cafe"],
+        rating: 4.6,
+        deliveryMinutes: 30,
+        priceForTwo: 450,
+        offer: "Free brownie above ₹499",
+        imageUrl: "https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=900&q=85",
+        dishes: [
+            ["chocolate-brownie", "Chocolate Brownie", "Dense chocolate brownie baked fresh.", 99, true],
+            ["red-velvet-cake", "Red Velvet Pastry", "Soft red velvet sponge with cream cheese icing.", 159, true],
+            ["chicken-puff", "Chicken Puff", "Flaky pastry filled with savoury chicken.", 89, false],
+            ["croissant", "Butter Croissant", "Golden, flaky croissant with cultured butter.", 119, true]
+        ]
+    })
+);
+
 async function seedDatabase() {
     const mongoUri = process.env.MONGODB_URI;
     if (typeof mongoUri !== "string" || mongoUri.trim().length === 0) {

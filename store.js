@@ -76,7 +76,11 @@ async function requestJson(url, options = {}) {
         headers: { "Content-Type": "application/json", ...(options.headers || {}) }
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+    if (!response.ok) {
+        const error = new Error(result.error || "The request could not be completed.");
+        error.status = response.status;
+        throw error;
+    }
     return result;
 }
 
@@ -516,6 +520,10 @@ document.getElementById("checkoutForm").addEventListener("submit", async (event)
         startTrackingRefresh();
         showToast(`Order placed. Your order ID is ${order.id}.`);
     } catch (error) {
+        if (error.status === 401) {
+            window.location.href = "/login.html";
+            return;
+        }
         checkoutMessage.textContent = error.message;
     } finally {
         submitButton.disabled = state.cart.items.length === 0;

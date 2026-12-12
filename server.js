@@ -28,6 +28,11 @@ const SESSION_SECRET = configuredSessionSecret && configuredSessionSecret.length
 const SESSION_COOKIE = "shaundik_admin";
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const USER_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+const ALLOWED_ORIGINS = new Set((process.env.CORS_ORIGINS || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean));
 const PLATFORM_FEE = 5;
 const CITIES = ["Noida", "Greater Noida", "Delhi", "Gurugram"];
 const ORDER_STATUSES = ["Order received", "Preparing", "Out for delivery", "Delivered", "Cancelled"];
@@ -57,8 +62,8 @@ const userSessionMiddleware = session({
     rolling: true,
     cookie: {
         httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
+        sameSite: IS_PRODUCTION ? "none" : "lax",
+        secure: IS_PRODUCTION,
         maxAge: USER_SESSION_TTL_MS
     }
 });
@@ -78,6 +83,46 @@ function sendJson(response, statusCode, value, headers = {}) {
 
 function sendError(response, statusCode, message) {
     sendJson(response, statusCode, { error: message });
+}
+
+function loadCurrentUser(request, response, next) {
+    request.user = null;
+    const userId = request.session && request.session.userId;
+    if (!userId) {
+        next();
+        return;
+    }
+
+    User.findById(userId).select("name email").lean()
+        .then(async (user) => {
+            if (!user) {
+                await destroyUserSession(request);
+                next();
+                return;
+            }
+            request.user = { id: String(user._id), name: user.name, email: user.email };
+            next();
+        })
+        .catch(next);
+}
+
+function requireLogin(request, response, next) {
+    if ((request.session && request.session.userId) || request.user) {
+        return next();
+    }
+    sendError(response, 401, "Please login to place an order");
+}
+
+function applyCors(request, response) {
+    const origin = request.headers.origin;
+    if (!origin || !ALLOWED_ORIGINS.has(origin)) return false;
+
+    response.setHeader("Access-Control-Allow-Origin", origin);
+    response.setHeader("Access-Control-Allow-Credentials", "true");
+    response.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
+    response.setHeader("Access-Control-Allow-Headers", "Accept, Content-Type");
+    response.setHeader("Vary", "Origin");
+    return true;
 }
 
 function readJsonBody(request) {
@@ -380,7 +425,7 @@ async function handleRequest(request, response) {
     }
 
     if ((request.method === "GET" || request.method === "HEAD") &&
-        pathname === "/" && !request.session.userId) {
+        pathname === "/" && !request.user) {
         response.writeHead(302, {
             Location: "/login.html",
             "Cache-Control": "no-store"
@@ -393,12 +438,12 @@ async function handleRequest(request, response) {
 
     if (request.method === "GET" && pathname === "/api/restaurants") {
         const city = requestUrl.searchParams.get("city");
-        if (city && !CITIES.includes(city)) {
+        if (city !== null && !CITIES.includes(city)) {
             sendError(response, 400, "Choose a supported delivery city.");
             return;
         }
         const filter = { status: "approved", "items.0": { $exists: true } };
-        if (city) filter.city = city;
+        if (city !== null) filter.city = city;
         const visibleRestaurants = await Restaurant.find(filter)
             .select("id name city area cuisines rating deliveryMinutes deliveryFee priceForTwo offer image items")
             .sort({ name: 1 })
@@ -481,25 +526,16 @@ async function handleRequest(request, response) {
     }
 
     if (request.method === "GET" && pathname === "/api/auth/me") {
-        if (!request.session.userId) {
-            sendJson(response, 200, { user: null });
-            return;
-        }
-        const user = await User.findById(request.session.userId).select("name email").lean();
-        if (!user) {
-            await destroyUserSession(request);
-            sendJson(response, 200, { user: null });
-            return;
-        }
-        sendJson(response, 200, { user: { id: String(user._id), name: user.name, email: user.email } });
+        sendJson(response, 200, { user: request.user });
         return;
     }
 
     if (request.method === "POST" && pathname === "/api/auth/logout") {
         await destroyUserSession(request);
-        const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+        const secure = IS_PRODUCTION ? "; Secure" : "";
+        const sameSite = IS_PRODUCTION ? "None" : "Lax";
         sendJson(response, 200, { ok: true }, {
-            "Set-Cookie": `shaundik.sid=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`
+            "Set-Cookie": `shaundik.sid=; HttpOnly; SameSite=${sameSite}; Path=/; Max-Age=0${secure}`
         });
         return;
     }
@@ -540,31 +576,32 @@ async function handleRequest(request, response) {
     }
 
     if (request.method === "POST" && pathname === "/api/orders") {
-        const payload = await readJsonBody(request);
-        const result = await validateOrder(payload);
-        if (result.error) {
-            sendError(response, 400, result.error);
-            return;
-        }
-        const order = await Order.create({
-            orderId: result.order.id,
-            items: result.order.items,
-            totalAmount: result.order.total,
-            status: result.order.status,
-            customerName: result.order.customerName,
-            phone: result.order.phone,
-            address: result.order.address,
-            timestamp: result.order.createdAt,
-            restaurantId: result.order.restaurantId,
-            restaurantName: result.order.restaurantName,
-            subtotal: result.order.subtotal,
-            deliveryFee: result.order.deliveryFee,
-            platformFee: result.order.platformFee,
-            paymentMethod: result.order.paymentMethod,
-            customerUserId: request.session.userId || undefined
+        return requireLogin(request, response, async () => {
+            const payload = await readJsonBody(request);
+            const result = await validateOrder(payload);
+            if (result.error) {
+                sendError(response, 400, result.error);
+                return;
+            }
+            const order = await Order.create({
+                orderId: result.order.id,
+                items: result.order.items,
+                totalAmount: result.order.total,
+                status: result.order.status,
+                customerName: result.order.customerName,
+                phone: result.order.phone,
+                address: result.order.address,
+                timestamp: result.order.createdAt,
+                restaurantId: result.order.restaurantId,
+                restaurantName: result.order.restaurantName,
+                subtotal: result.order.subtotal,
+                deliveryFee: result.order.deliveryFee,
+                platformFee: result.order.platformFee,
+                paymentMethod: result.order.paymentMethod,
+                customerUserId: request.session.userId
+            });
+            sendJson(response, 201, getPublicOrder(order));
         });
-        sendJson(response, 201, getPublicOrder(order));
-        return;
     }
 
     if (request.method === "GET" && pathname === "/api/orders/mine") {
@@ -693,17 +730,31 @@ async function handleRequest(request, response) {
 }
 
 const server = http.createServer((request, response) => {
+    applyCors(request, response);
+    if (request.method === "OPTIONS") {
+        response.writeHead(204, { "Cache-Control": "no-store" });
+        response.end();
+        return;
+    }
+
     userSessionMiddleware(request, response, (sessionError) => {
         if (sessionError) {
             console.error("Could not load the user session:", sessionError);
             if (!response.headersSent) sendError(response, 500, "Could not load the user session.");
             return;
         }
-        handleRequest(request, response).catch((error) => {
-            if (response.headersSent || response.destroyed) return;
-            const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
-            if (statusCode === 500) console.error("Request failed:", error);
-            sendError(response, statusCode, statusCode === 500 ? "The server could not complete this request." : error.message);
+        loadCurrentUser(request, response, (userError) => {
+            if (userError) {
+                console.error("Could not load the current user:", userError);
+                if (!response.headersSent) sendError(response, 500, "Could not load the current user.");
+                return;
+            }
+            handleRequest(request, response).catch((error) => {
+                if (response.headersSent || response.destroyed) return;
+                const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
+                if (statusCode === 500) console.error("Request failed:", error);
+                sendError(response, statusCode, statusCode === 500 ? "The server could not complete this request." : error.message);
+            });
         });
     });
 });

@@ -15,7 +15,7 @@ async function updateAccountNavigation() {
         if (!response.ok) throw new Error(result.error || "Could not load the signed-in user.");
 
         if (result.user && typeof result.user.name === "string") {
-            accountName.textContent = result.user.name;
+            accountName.textContent = `Hi, ${result.user.name}`;
             accountName.hidden = false;
             accountLogin.hidden = true;
         } else {
