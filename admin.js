@@ -28,7 +28,7 @@ async function requestJson(url, options = {}) {
     const response = await fetch(url, {
         ...options,
         headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-        credentials: "same-origin"
+        credentials: "include"
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "The request could not be completed.");

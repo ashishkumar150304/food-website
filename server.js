@@ -52,6 +52,7 @@ if (SESSION_SECRET !== configuredSessionSecret) {
 const userSessionMiddleware = session({
     name: "shaundik.sid",
     secret: SESSION_SECRET,
+    proxy: IS_PRODUCTION,
     store: MongoStore.create({
         mongoUrl: process.env.MONGODB_URI,
         collectionName: "user_sessions",
