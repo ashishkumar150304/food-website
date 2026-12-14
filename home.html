@@ -82,6 +82,7 @@
             <label class="search-box">
                 <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
                 <input id="restaurantSearch" type="search" aria-label="Search for restaurants, items or more" placeholder="Search for restaurant, item or more" autocomplete="off">
+                <button class="search-submit" id="findFoodButton" type="button">Find food</button>
                 <span class="search-divider" aria-hidden="true"></span>
                 <span class="microphone-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg>
@@ -179,6 +180,14 @@
         <div id="cartRestaurantName" class="cart-restaurant-name"></div>
         <div class="cart-lines" id="cartLines"></div>
         <div class="bill-summary" id="billSummary"></div>
+        <div class="coupon-entry">
+            <label for="couponCode">Coupon Code</label>
+            <div class="coupon-input-row">
+                <input id="couponCode" type="text" maxlength="30" placeholder="Enter coupon code" autocomplete="off">
+                <button class="secondary-button" id="applyCouponButton" type="button">Apply</button>
+            </div>
+            <p class="coupon-message" id="couponMessage" role="status" aria-live="polite"></p>
+        </div>
         <form class="checkout-form" id="checkoutForm">
             <h3>Delivery details</h3>
             <div class="form-grid">

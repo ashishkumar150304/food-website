@@ -8,14 +8,15 @@ const manualOrderTracking = document.getElementById("manualOrderTracking");
 const orderHistory = document.getElementById("orderHistory");
 const orderHistoryMessage = document.getElementById("orderHistoryMessage");
 const orderHistoryList = document.getElementById("orderHistoryList");
-const trackedStatuses = ["Order received", "Preparing", "Out for delivery", "Delivered"];
+const trackedStatuses = ["Order received", "Preparing", "Out for Delivery", "Delivered"];
 let trackingRefreshTimer;
 let orderHistoryRefreshTimer;
 
 function renderTrackedOrder(order) {
+    const status = order.status === "Out for delivery" ? "Out for Delivery" : order.status;
     document.getElementById("trackedRestaurant").textContent = order.restaurantName;
     document.getElementById("trackedOrderId").textContent = `Order ${order.id}`;
-    document.getElementById("trackedStatus").textContent = `Status: ${order.status}`;
+    document.getElementById("trackedStatus").textContent = `Status: ${status}`;
     document.getElementById("trackedTime").textContent =
         `Placed ${new Date(order.createdAt).toLocaleString("en-IN")}`;
     document.getElementById("trackedTotal").textContent =
@@ -23,13 +24,13 @@ function renderTrackedOrder(order) {
 
     const progress = document.getElementById("trackingProgress");
     progress.replaceChildren();
-    if (order.status === "Cancelled") {
+    if (status === "Cancelled") {
         const cancelled = document.createElement("span");
         cancelled.className = "tracking-step cancelled";
         cancelled.textContent = "Order cancelled";
         progress.append(cancelled);
     } else {
-        const currentStep = trackedStatuses.indexOf(order.status);
+        const currentStep = trackedStatuses.indexOf(status);
         trackedStatuses.forEach((status, index) => {
             const step = document.createElement("span");
             step.className = `tracking-step${index <= currentStep ? " done" : ""}`;

@@ -4,7 +4,7 @@ const CART_STORAGE_KEY = "shaundikMarketplaceCart";
 const CITY_STORAGE_KEY = "shaundikDeliveryCity";
 const THEME_STORAGE_KEY = "shaundikTheme";
 const SUPPORTED_CITIES = ["Noida", "Greater Noida", "Delhi", "Gurugram"];
-const DELIVERY_STATUSES = ["Order received", "Preparing", "Out for delivery", "Delivered"];
+const DELIVERY_STATUSES = ["Order received", "Preparing", "Out for Delivery", "Delivered"];
 const CATEGORY_ICONS = {
     "North Indian": "🍛", Biryani: "🍚", Italian: "🍝", Pizza: "🍕", Pasta: "🍝",
     Burgers: "🍔", American: "🍟", "Fast Food": "🌭", Healthy: "🥗", Salads: "🥗",
@@ -21,6 +21,8 @@ const state = {
     search: "",
     sort: "recommended",
     currentRestaurant: null,
+    favoriteIds: new Set(),
+    couponCode: "",
     cart: { restaurantId: null, items: [] }
 };
 
@@ -104,7 +106,9 @@ function cartSubtotal() {
 function cartTotal() {
     const restaurant = getRestaurant(state.cart.restaurantId);
     if (!restaurant || state.cart.items.length === 0) return 0;
-    return cartSubtotal() + restaurant.deliveryFee + 5;
+    const deliveryFee = state.couponCode === "FREEDEL" ? 0 : restaurant.deliveryFee;
+    const discount = state.couponCode === "SHAUNDIK50" && cartSubtotal() >= 199 ? 50 : 0;
+    return cartSubtotal() + deliveryFee + 5 - discount;
 }
 
 function saveCart() {
@@ -179,6 +183,10 @@ function renderRestaurants() {
             <div class="restaurant-image">
                 <img src="${escapeHtml(restaurant.image)}" alt="${escapeHtml(restaurant.name)} food" loading="lazy">
                 <span class="offer-ribbon">${escapeHtml(restaurant.offer)}</span>
+                <button class="favorite-toggle ${state.favoriteIds.has(restaurant.id) ? "favorited" : ""}"
+                    type="button" data-favorite="${escapeHtml(restaurant.id)}"
+                    aria-label="${state.favoriteIds.has(restaurant.id) ? "Remove from" : "Add to"} favorites"
+                    aria-pressed="${state.favoriteIds.has(restaurant.id)}">♥</button>
             </div>
             <div class="restaurant-info">
                 <div class="restaurant-title-row">
@@ -195,6 +203,47 @@ function renderRestaurants() {
             </div>
         </article>
     `).join("");
+}
+
+async function loadFavorites() {
+    try {
+        const result = await requestJson("/api/favorites");
+        state.favoriteIds = new Set(Array.isArray(result.favorites) ? result.favorites : []);
+    } catch (error) {
+        if (error.status !== 401) {
+            console.error("Could not load favorites:", error);
+            return;
+        }
+        state.favoriteIds = new Set();
+    }
+}
+
+async function toggleFavorite(restaurantId, button) {
+    try {
+        const result = await requestJson("/api/favorites/toggle", {
+            method: "POST",
+            body: JSON.stringify({ restaurantId })
+        });
+        state.favoriteIds = new Set(result.favorites);
+        renderRestaurants();
+        showToast(result.favorite ? "Added to your favorites." : "Removed from your favorites.");
+    } catch (error) {
+        if (error.status === 401) {
+            window.location.href = "/login.html";
+            return;
+        }
+        button.disabled = false;
+        showToast(error.message);
+    }
+}
+
+function appliedCouponAmounts() {
+    const restaurant = getRestaurant(state.cart.restaurantId);
+    if (!restaurant) return { deliveryFee: 0, discount: 0 };
+    return {
+        deliveryFee: state.couponCode === "FREEDEL" ? 0 : restaurant.deliveryFee,
+        discount: state.couponCode === "SHAUNDIK50" && cartSubtotal() >= 199 ? 50 : 0
+    };
 }
 
 function renderFoodCards(restaurants) {
@@ -266,6 +315,11 @@ function renderMenu(restaurant) {
 function renderCart() {
     const lines = getCartLines();
     const restaurant = getRestaurant(state.cart.restaurantId);
+    if (state.couponCode === "SHAUNDIK50" && cartSubtotal() < 199) {
+        state.couponCode = "";
+        document.getElementById("couponCode").value = "";
+        document.getElementById("couponMessage").textContent = "SHAUNDIK50 was removed because the subtotal is below ₹199.";
+    }
     const totalQuantity = lines.reduce((sum, item) => sum + item.quantity, 0);
     document.getElementById("cartCount").textContent = totalQuantity;
     document.getElementById("mobileCartCount").textContent = totalQuantity;
@@ -273,6 +327,9 @@ function renderCart() {
     document.getElementById("checkoutTotal").textContent = money(cartTotal());
 
     if (lines.length === 0) {
+        state.couponCode = "";
+        document.getElementById("couponCode").value = "";
+        document.getElementById("couponMessage").textContent = "";
         document.getElementById("cartLines").innerHTML = '<div class="cart-empty">Your cart is empty. Choose a restaurant to get started.</div>';
         document.getElementById("billSummary").innerHTML = "";
         document.querySelector("#checkoutForm button[type='submit']").disabled = true;
@@ -291,10 +348,12 @@ function renderCart() {
             <strong class="cart-line-price">${money(item.price * item.quantity)}</strong>
         </div>
     `).join("");
+    const couponAmounts = appliedCouponAmounts();
     document.getElementById("billSummary").innerHTML = `
         <div class="bill-row"><span>Item total</span><span>${money(cartSubtotal())}</span></div>
-        <div class="bill-row"><span>Delivery fee</span><span>${money(restaurant.deliveryFee)}</span></div>
+        <div class="bill-row"><span>Delivery fee</span><span>${money(couponAmounts.deliveryFee)}</span></div>
         <div class="bill-row"><span>Platform fee</span><span>${money(5)}</span></div>
+        ${couponAmounts.discount ? `<div class="bill-row coupon-discount"><span>Coupon discount</span><span>−${money(couponAmounts.discount)}</span></div>` : ""}
         <div class="bill-row bill-total"><span>To pay · Cash on delivery</span><span>${money(cartTotal())}</span></div>
     `;
 }
@@ -317,6 +376,7 @@ function addToCart(itemId) {
         );
         if (!shouldReplace) return;
         state.cart = { restaurantId: null, items: [] };
+        state.couponCode = "";
     }
     state.cart.restaurantId = restaurant.id;
     const existing = state.cart.items.find((item) => item.itemId === itemId);
@@ -339,8 +399,9 @@ function changeCartQuantity(itemId, delta) {
 }
 
 function renderTracking(order) {
-    const currentStep = DELIVERY_STATUSES.indexOf(order.status);
-    const cancelled = order.status === "Cancelled";
+    const status = order.status === "Out for delivery" ? "Out for Delivery" : order.status;
+    const currentStep = DELIVERY_STATUSES.indexOf(status);
+    const cancelled = status === "Cancelled";
     const lines = order.items.map((item) => `
         <div>${escapeHtml(item.name)} × ${item.quantity}<span> · ${money(item.lineTotal)}</span></div>
     `).join("");
@@ -349,7 +410,7 @@ function renderTracking(order) {
             <h3>${escapeHtml(order.restaurantName)} · ${escapeHtml(order.id)}</h3>
             <p>Placed ${new Date(order.createdAt).toLocaleString("en-IN")}</p>
             <div class="tracking-order-lines">${lines}</div>
-            <div class="tracking-total"><span>${cancelled ? "Order cancelled" : `Status: ${escapeHtml(order.status)}`}</span><span>${money(order.total)}</span></div>
+            <div class="tracking-total"><span>${cancelled ? "Order cancelled" : `Status: ${escapeHtml(status)}`}</span><span>${money(order.total)}</span></div>
             ${cancelled ? "" : `<div class="tracking-progress">${DELIVERY_STATUSES.map((status, index) =>
                 `<span class="tracking-step ${index <= currentStep ? "done" : ""}">${status}</span>`
             ).join("")}</div>`}
@@ -391,11 +452,20 @@ foodGrid.addEventListener("click", (event) => {
 });
 
 restaurantGrid.addEventListener("click", (event) => {
+    const favoriteButton = event.target.closest("[data-favorite]");
+    if (favoriteButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        favoriteButton.disabled = true;
+        void toggleFavorite(favoriteButton.dataset.favorite, favoriteButton);
+        return;
+    }
     const card = event.target.closest("[data-restaurant-id]");
     if (card) openRestaurant(card.dataset.restaurantId);
 });
 
 restaurantGrid.addEventListener("keydown", (event) => {
+    if (event.target.closest("[data-favorite]")) return;
     if (event.key !== "Enter" && event.key !== " ") return;
     const card = event.target.closest("[data-restaurant-id]");
     if (!card) return;
@@ -415,6 +485,16 @@ function updateSearch(query) {
 
 restaurantSearch.addEventListener("input", (event) => updateSearch(event.target.value));
 navbarSearch.addEventListener("input", (event) => updateSearch(event.target.value));
+document.getElementById("findFoodButton").addEventListener("click", () => {
+    updateSearch(restaurantSearch.value);
+    document.getElementById("restaurants").scrollIntoView({ behavior: "smooth" });
+});
+restaurantSearch.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        document.getElementById("restaurants").scrollIntoView({ behavior: "smooth" });
+    }
+});
 
 document.getElementById("sortRestaurants").addEventListener("change", (event) => {
     state.sort = event.target.value;
@@ -437,6 +517,7 @@ citySelect.addEventListener("change", async () => {
     }
 
     state.city = nextCity;
+    state.couponCode = "";
     localStorage.setItem(CITY_STORAGE_KEY, nextCity);
     restaurantGrid.innerHTML = '<div class="empty-state">Finding restaurants in your city…</div>';
     try {
@@ -447,6 +528,31 @@ citySelect.addEventListener("change", async () => {
     } catch (error) {
         restaurantGrid.innerHTML = `<div class="empty-state">${escapeHtml(error.message)}</div>`;
     }
+});
+
+document.getElementById("applyCouponButton").addEventListener("click", () => {
+    const couponMessage = document.getElementById("couponMessage");
+    const couponCode = document.getElementById("couponCode").value.trim().toUpperCase();
+    couponMessage.textContent = "";
+    state.couponCode = "";
+    if (!couponCode) {
+        renderCart();
+        couponMessage.textContent = "Enter a coupon code.";
+        return;
+    }
+    if (couponCode === "SHAUNDIK50" && cartSubtotal() < 199) {
+        renderCart();
+        couponMessage.textContent = "SHAUNDIK50 is valid on orders of ₹199 or more.";
+        return;
+    }
+    if (!["SHAUNDIK50", "FREEDEL"].includes(couponCode)) {
+        renderCart();
+        couponMessage.textContent = "That coupon code is not valid.";
+        return;
+    }
+    state.couponCode = couponCode;
+    renderCart();
+    couponMessage.textContent = couponCode === "FREEDEL" ? "Free delivery applied!" : "₹50 discount applied!";
 });
 
 document.getElementById("menuItems").addEventListener("click", (event) => {
@@ -505,10 +611,12 @@ document.getElementById("checkoutForm").addEventListener("submit", async (event)
                 ...values,
                 restaurantId: state.cart.restaurantId,
                 items: state.cart.items,
+                couponCode: state.couponCode,
                 paymentMethod: "cash_on_delivery"
             })
         });
         state.cart = { restaurantId: null, items: [] };
+        state.couponCode = "";
         saveCart();
         renderCart();
         checkoutForm.reset();
@@ -554,6 +662,7 @@ trackingDialog.addEventListener("close", () => {
 async function startStore() {
     try {
         state.restaurants = await requestJson(`/api/restaurants?city=${encodeURIComponent(state.city)}`);
+        await loadFavorites();
         loadCart();
         renderCategories();
         renderRestaurants();

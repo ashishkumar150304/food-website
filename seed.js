@@ -43,7 +43,7 @@ const restaurants = [
         imageUrl: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=900&q=85",
         items: [
             { id: "bk-whopper", name: "Whopper", description: "Flame-grilled patty with fresh salad and sauce.", price: 229, veg: false, imageUrl: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=80" },
-            { id: "bk-crispy-veg", name: "Crispy Veg Burger", description: "Crispy vegetable patty with creamy sauce.", price: 99, veg: true, imageUrl: "https://images.unsplash.com/photo-1553979459-d2229ba7433a?auto=format&fit=crop&w=700&q=80" },
+            { id: "bk-crispy-veg", name: "Crispy Veg Burger", description: "Crispy vegetable patty with creamy sauce.", price: 99, veg: true, imageUrl: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=700&q=80" },
             { id: "bk-fries", name: "Classic Fries", description: "Golden, crispy fries with a pinch of salt.", price: 89, veg: true, imageUrl: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=700&q=80" },
             { id: "bk-choco-shake", name: "Chocolate Thick Shake", description: "Chilled chocolate shake blended until creamy.", price: 149, veg: true, imageUrl: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=700&q=80" }
         ]
@@ -82,11 +82,11 @@ const restaurants = [
         deliveryFee: 15,
         priceForTwo: 350,
         offer: "20% OFF on subs",
-        imageUrl: "https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=900&q=85",
+        imageUrl: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=85",
         items: [
-            { id: "subway-paneer-tikka", name: "Paneer Tikka Sub", description: "Spiced paneer, crisp vegetables and mint sauce.", price: 229, veg: true, imageUrl: "https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=700&q=80" },
+            { id: "subway-paneer-tikka", name: "Paneer Tikka Sub", description: "Spiced paneer, crisp vegetables and mint sauce.", price: 229, veg: true, imageUrl: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=700&q=80" },
             { id: "subway-veggie-delite", name: "Veggie Delite Sub", description: "Fresh crunchy vegetables with your choice of sauce.", price: 149, veg: true, imageUrl: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=700&q=80" },
-            { id: "subway-chicken-teriyaki", name: "Chicken Teriyaki Sub", description: "Tender chicken with sweet teriyaki glaze.", price: 249, veg: false, imageUrl: "https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=700&q=80" },
+            { id: "subway-chicken-teriyaki", name: "Chicken Teriyaki Sub", description: "Tender chicken with sweet teriyaki glaze.", price: 249, veg: false, imageUrl: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=700&q=80" },
             { id: "subway-cookie", name: "Chocolate Chip Cookie", description: "Soft-baked cookie with chocolate chips.", price: 59, veg: true, imageUrl: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=700&q=80" }
         ]
     },

@@ -57,3 +57,77 @@ document.querySelectorAll("[data-auth-form]").forEach((form) => {
         }
     });
 });
+
+document.querySelectorAll(".auth-mode-toggle").forEach((toggle) => {
+    toggle.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-auth-mode]");
+        if (!button) return;
+        const card = toggle.closest(".auth-card");
+        const phoneMode = button.dataset.authMode === "phone";
+        toggle.querySelectorAll("[data-auth-mode]").forEach((modeButton) => {
+            const active = modeButton === button;
+            modeButton.classList.toggle("active", active);
+            modeButton.setAttribute("aria-selected", String(active));
+        });
+        card.querySelector("[data-auth-email]").hidden = phoneMode;
+        card.querySelector("[data-otp-form]").hidden = !phoneMode;
+    });
+});
+
+document.querySelectorAll("[data-otp-form]").forEach((form) => {
+    const phoneInput = form.querySelector("[name='phone']");
+    const otpInput = form.querySelector("[name='otp']");
+    const otpField = form.querySelector("[data-otp-field]");
+    const sendButton = form.querySelector("[data-send-otp]");
+    const verifyButton = form.querySelector("[data-verify-otp]");
+    const message = form.querySelector("[data-otp-message]");
+    let otpSent = false;
+
+    sendButton.addEventListener("click", async () => {
+        message.textContent = "";
+        if (!phoneInput.reportValidity()) return;
+        sendButton.disabled = true;
+        try {
+            const response = await fetch("/api/auth/send-otp", {
+                method: "POST",
+                credentials: "include",
+                headers: { Accept: "application/json", "Content-Type": "application/json" },
+                body: JSON.stringify({ phone: phoneInput.value.trim() })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Could not send an OTP.");
+            otpSent = true;
+            otpField.hidden = false;
+            verifyButton.hidden = false;
+            otpInput.required = true;
+            otpInput.focus();
+            window.alert(`Demo OTP: ${result.demoOtp}`);
+        } catch (error) {
+            message.textContent = error.message;
+        } finally {
+            sendButton.disabled = false;
+        }
+    });
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        message.textContent = "";
+        if (!otpSent || !otpInput.reportValidity()) return;
+        verifyButton.disabled = true;
+        try {
+            const response = await fetch("/api/auth/verify-otp", {
+                method: "POST",
+                credentials: "include",
+                headers: { Accept: "application/json", "Content-Type": "application/json" },
+                body: JSON.stringify({ phone: phoneInput.value.trim(), otp: otpInput.value.trim() })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Could not verify the OTP.");
+            window.location.href = "/home.html";
+        } catch (error) {
+            message.textContent = error.message;
+        } finally {
+            verifyButton.disabled = false;
+        }
+    });
+});

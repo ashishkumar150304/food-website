@@ -5,7 +5,7 @@ require("dotenv").config();
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
-const { randomBytes, createHash, timingSafeEqual } = require("node:crypto");
+const { randomBytes, randomInt, createHash, timingSafeEqual } = require("node:crypto");
 const bcrypt = require("bcryptjs");
 const session = require("express-session");
 const { MongoStore } = require("connect-mongo");
@@ -35,11 +35,13 @@ const ALLOWED_ORIGINS = new Set((process.env.CORS_ORIGINS || "")
     .filter(Boolean));
 const PLATFORM_FEE = 5;
 const CITIES = ["Noida", "Greater Noida", "Delhi", "Gurugram"];
-const ORDER_STATUSES = ["Order received", "Preparing", "Out for delivery", "Delivered", "Cancelled"];
+const ORDER_STATUSES = ["Order received", "Preparing", "Out for Delivery", "Delivered", "Cancelled"];
 const sessions = new Map();
 const loginAttempts = new Map();
 const userLoginAttempts = new Map();
 const applicationAttempts = new Map();
+const otpAttempts = new Map();
+const otpVerifyAttempts = new Map();
 
 if (ADMIN_PASSWORD.length < 12) {
     console.error("Set ADMIN_PASSWORD to a value with at least 12 characters before starting the server.");
@@ -94,14 +96,19 @@ function loadCurrentUser(request, response, next) {
         return;
     }
 
-    User.findById(userId).select("name email").lean()
+    User.findById(userId).select("name email phone").lean()
         .then(async (user) => {
             if (!user) {
                 await destroyUserSession(request);
                 next();
                 return;
             }
-            request.user = { id: String(user._id), name: user.name, email: user.email };
+            request.user = {
+                id: String(user._id),
+                name: user.name || user.phone || "",
+                email: user.email || "",
+                phone: user.phone || ""
+            };
             next();
         })
         .catch(next);
@@ -211,7 +218,11 @@ function getPublicOrder(order) {
         deliveryFee: document.deliveryFee,
         platformFee: document.platformFee,
         total: document.totalAmount,
-        status: document.status,
+        couponCode: document.couponCode || "",
+        discount: document.discount || 0,
+        rating: document.rating || 0,
+        review: document.review || "",
+        status: document.status === "Out for delivery" ? "Out for Delivery" : document.status,
         createdAt: document.timestamp
     };
 }
@@ -240,7 +251,7 @@ function getAdminOrder(order) {
         platformFee: document.platformFee,
         total: document.totalAmount,
         paymentMethod: document.paymentMethod,
-        status: document.status,
+        status: document.status === "Out for delivery" ? "Out for Delivery" : document.status,
         createdAt: document.timestamp,
         updatedAt: document.updatedAt
     };
@@ -254,7 +265,7 @@ function saveUserSession(request, user) {
                 return;
             }
             request.session.userId = user.id;
-            request.session.userName = user.name;
+            request.session.userName = user.name || user.phone || "";
             request.session.save((saveError) => {
                 if (saveError) reject(saveError);
                 else resolve();
@@ -305,6 +316,7 @@ async function validateOrder(payload) {
     const customerName = typeof payload.customerName === "string" ? payload.customerName.trim() : "";
     const phone = typeof payload.phone === "string" ? payload.phone.trim() : "";
     const address = typeof payload.address === "string" ? payload.address.trim() : "";
+    const couponCode = typeof payload.couponCode === "string" ? payload.couponCode.trim().toUpperCase() : "";
     const restaurant = typeof payload.restaurantId === "string"
         ? await Restaurant.findOne({ id: payload.restaurantId, status: "approved" }).lean()
         : null;
@@ -344,7 +356,14 @@ async function validateOrder(payload) {
     }
 
     const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
-    const deliveryFee = restaurant.deliveryFee;
+    if (couponCode && !["SHAUNDIK50", "FREEDEL"].includes(couponCode)) {
+        return { error: "That coupon code is not valid." };
+    }
+    if (couponCode === "SHAUNDIK50" && subtotal < 199) {
+        return { error: "SHAUNDIK50 requires an order subtotal of at least ₹199." };
+    }
+    const deliveryFee = couponCode === "FREEDEL" ? 0 : restaurant.deliveryFee;
+    const discount = couponCode === "SHAUNDIK50" ? 50 : 0;
     return {
         order: {
             id: `CH-${randomBytes(8).toString("hex").toUpperCase()}`,
@@ -357,7 +376,9 @@ async function validateOrder(payload) {
             subtotal,
             deliveryFee,
             platformFee: PLATFORM_FEE,
-            total: subtotal + deliveryFee + PLATFORM_FEE,
+            couponCode,
+            discount,
+            total: subtotal + deliveryFee + PLATFORM_FEE - discount,
             paymentMethod: "cash_on_delivery",
             status: "Preparing",
             createdAt: new Date().toISOString()
@@ -445,11 +466,111 @@ async function handleRequest(request, response) {
         }
         const filter = { status: "approved", "items.0": { $exists: true } };
         if (city !== null) filter.city = city;
+        const search = (requestUrl.searchParams.get("search") || "").trim();
+        if (search.length > 100) {
+            sendError(response, 400, "Search text must be 100 characters or fewer.");
+            return;
+        }
+        if (search) {
+            const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            filter.$or = [
+                { name: { $regex: escapedSearch, $options: "i" } },
+                { cuisines: { $regex: escapedSearch, $options: "i" } }
+            ];
+        }
+        const cuisine = (requestUrl.searchParams.get("cuisine") || "").trim();
+        if (cuisine.length > 80) {
+            sendError(response, 400, "Cuisine must be 80 characters or fewer.");
+            return;
+        }
+        if (cuisine) {
+            const escapedCuisine = cuisine.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            filter.cuisines = { $regex: `^${escapedCuisine}$`, $options: "i" };
+        }
         const visibleRestaurants = await Restaurant.find(filter)
             .select("id name city area cuisines rating deliveryMinutes deliveryFee priceForTwo offer image items")
             .sort({ name: 1 })
             .lean();
         sendJson(response, 200, visibleRestaurants);
+        return;
+    }
+
+    if (request.method === "POST" && pathname === "/api/auth/send-otp") {
+        const payload = await readJsonBody(request);
+        const phone = payload && typeof payload.phone === "string" ? payload.phone.trim() : "";
+        if (!/^[6-9]\d{9}$/.test(phone)) {
+            sendError(response, 400, "Enter a valid 10-digit Indian mobile number.");
+            return;
+        }
+
+        const address = request.socket.remoteAddress || "unknown";
+        const key = `${address}:${phone}`;
+        const attempts = otpAttempts.get(key) || { count: 0, resetAt: Date.now() + 10 * 60 * 1000 };
+        if (attempts.resetAt <= Date.now()) {
+            attempts.count = 0;
+            attempts.resetAt = Date.now() + 10 * 60 * 1000;
+        }
+        if (attempts.count >= 3) {
+            otpAttempts.set(key, attempts);
+            sendError(response, 429, "Too many OTP requests. Try again in 10 minutes.");
+            return;
+        }
+
+        const otp = String(randomInt(100000, 1000000));
+        const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000);
+        await User.findOneAndUpdate(
+            { phone },
+            { $set: { phone, otp, otpExpiresAt } },
+            { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
+        );
+        attempts.count += 1;
+        otpAttempts.set(key, attempts);
+        otpVerifyAttempts.delete(key);
+        sendJson(response, 200, { ok: true, demoOtp: otp });
+        return;
+    }
+
+    if (request.method === "POST" && pathname === "/api/auth/verify-otp") {
+        const payload = await readJsonBody(request);
+        const phone = payload && typeof payload.phone === "string" ? payload.phone.trim() : "";
+        const otp = payload && typeof payload.otp === "string" ? payload.otp.trim() : "";
+        if (!/^[6-9]\d{9}$/.test(phone) || !/^\d{6}$/.test(otp)) {
+            sendError(response, 400, "Enter a valid phone number and 6-digit OTP.");
+            return;
+        }
+
+        const address = request.socket.remoteAddress || "unknown";
+        const attemptKey = `${address}:${phone}`;
+        const attempts = otpVerifyAttempts.get(attemptKey) || { count: 0, resetAt: Date.now() + 10 * 60 * 1000 };
+        if (attempts.resetAt <= Date.now()) {
+            attempts.count = 0;
+            attempts.resetAt = Date.now() + 10 * 60 * 1000;
+        }
+        if (attempts.count >= 10) {
+            otpVerifyAttempts.set(attemptKey, attempts);
+            sendError(response, 429, "Too many OTP attempts. Request a new OTP later.");
+            return;
+        }
+
+        const user = await User.findOne({ phone }).select("+otp +otpExpiresAt");
+        if (!user || user.otp !== otp || !user.otpExpiresAt || user.otpExpiresAt.getTime() <= Date.now()) {
+            attempts.count += 1;
+            otpVerifyAttempts.set(attemptKey, attempts);
+            sendError(response, 401, "The OTP is invalid or has expired. Request a new one.");
+            return;
+        }
+        user.otp = undefined;
+        user.otpExpiresAt = undefined;
+        user.isVerified = true;
+        if (!user.name) user.name = phone;
+        await user.save();
+        otpAttempts.delete(attemptKey);
+        otpVerifyAttempts.delete(attemptKey);
+        await saveUserSession(request, user);
+        sendJson(response, 200, {
+            ok: true,
+            user: { id: user.id, name: user.name, email: user.email || "", phone: user.phone }
+        });
         return;
     }
 
@@ -531,6 +652,49 @@ async function handleRequest(request, response) {
         return;
     }
 
+    if (request.method === "GET" && pathname === "/api/favorites") {
+        if (!request.session.userId) {
+            sendError(response, 401, "Please log in to view your favorites.");
+            return;
+        }
+        const user = await User.findById(request.session.userId).select("favorites").lean();
+        if (!user) {
+            sendError(response, 401, "Please log in to view your favorites.");
+            return;
+        }
+        sendJson(response, 200, { favorites: user.favorites || [] });
+        return;
+    }
+
+    if (request.method === "POST" && pathname === "/api/favorites/toggle") {
+        if (!request.session.userId) {
+            sendError(response, 401, "Please log in to save favorites.");
+            return;
+        }
+        const payload = await readJsonBody(request);
+        const restaurantId = payload && typeof payload.restaurantId === "string" ? payload.restaurantId.trim() : "";
+        if (!restaurantId || restaurantId.length > 100) {
+            sendError(response, 400, "Choose a valid restaurant.");
+            return;
+        }
+        const restaurant = await Restaurant.findOne({ id: restaurantId, status: "approved" }).select("_id").lean();
+        if (!restaurant) {
+            sendError(response, 404, "Restaurant not found.");
+            return;
+        }
+        const user = await User.findById(request.session.userId).select("favorites");
+        if (!user) {
+            sendError(response, 401, "Please log in to save favorites.");
+            return;
+        }
+        const isFavorite = user.favorites.includes(restaurantId);
+        if (isFavorite) user.favorites.pull(restaurantId);
+        else user.favorites.addToSet(restaurantId);
+        await user.save();
+        sendJson(response, 200, { favorite: !isFavorite, favorites: user.favorites });
+        return;
+    }
+
     if (request.method === "POST" && pathname === "/api/auth/logout") {
         await destroyUserSession(request);
         const secure = IS_PRODUCTION ? "; Secure" : "";
@@ -599,6 +763,8 @@ async function handleRequest(request, response) {
                 deliveryFee: result.order.deliveryFee,
                 platformFee: result.order.platformFee,
                 paymentMethod: result.order.paymentMethod,
+                couponCode: result.order.couponCode,
+                discount: result.order.discount,
                 customerUserId: request.session.userId
             });
             sendJson(response, 201, getPublicOrder(order));
@@ -611,10 +777,46 @@ async function handleRequest(request, response) {
             return;
         }
         const orders = await Order.find({ customerUserId: request.session.userId })
-            .select("orderId items totalAmount status timestamp phone restaurantId restaurantName")
+            .select("orderId items totalAmount status timestamp phone restaurantId restaurantName couponCode discount rating review")
             .sort({ timestamp: -1 })
             .lean();
         sendJson(response, 200, orders.map(getCustomerOrder));
+        return;
+    }
+
+    const rateMatch = pathname.match(/^\/api\/orders\/(CH-[A-F0-9]{16})\/rate$/i);
+    if (request.method === "POST" && rateMatch) {
+        if (!request.session.userId) {
+            sendError(response, 401, "Please log in to rate an order.");
+            return;
+        }
+        const payload = await readJsonBody(request);
+        const rating = payload && Number(payload.rating);
+        const review = payload && typeof payload.review === "string" ? payload.review.trim() : "";
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5 || review.length > 1000) {
+            sendError(response, 400, "Choose a rating from 1 to 5 and keep your review under 1000 characters.");
+            return;
+        }
+        const order = await Order.findOne({
+            orderId: rateMatch[1].toUpperCase(),
+            customerUserId: request.session.userId
+        });
+        if (!order) {
+            sendError(response, 404, "Order not found in your order history.");
+            return;
+        }
+        if (order.status !== "Delivered") {
+            sendError(response, 400, "You can rate an order after it has been delivered.");
+            return;
+        }
+        if (order.rating > 0) {
+            sendError(response, 409, "This order has already been rated.");
+            return;
+        }
+        order.rating = rating;
+        order.review = review;
+        await order.save();
+        sendJson(response, 200, { id: order.orderId, rating: order.rating, review: order.review });
         return;
     }
 
